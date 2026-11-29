@@ -1,6 +1,7 @@
 # Simplex Bases as Certificates for Every Linear-Programming Outcome
 
 [![tests](https://github.com/Mohammed-Ayman-2023/simplex-bases-as-certificates/actions/workflows/tests.yml/badge.svg)](https://github.com/Mohammed-Ayman-2023/simplex-bases-as-certificates/actions/workflows/tests.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24659839.svg)](https://doi.org/10.5281/zenodo.24659839)
 
 This repository contains the code and paper sources for the preprint
 **"Simplex Bases as Certificates for Every Linear-Programming Outcome"**
@@ -92,7 +93,20 @@ reproduce exactly. Wall-clock times depend on the machine.
 
 ## Citation
 
-If you use this code, please cite the preprint (see `CITATION.cff`).
+If you use this code, please cite the archived release
+([doi:10.5281/zenodo.24659839](https://doi.org/10.5281/zenodo.24659839)) and the preprint
+(see `CITATION.cff`).
+
+```bibtex
+@misc{elboghdadi2026code,
+  author    = {Elboghdadi, Mohammed Ayman},
+  title     = {Simplex Bases as Certificates for Every Linear-Programming Outcome:
+               code and paper sources, version 1.0.0},
+  publisher = {Zenodo},
+  year      = {2026},
+  doi       = {10.5281/zenodo.24659839}
+}
+```
 
 ## License
 
