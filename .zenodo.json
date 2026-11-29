@@ -1,0 +1,29 @@
+{
+  "title": "Simplex Bases as Certificates for Every Linear-Programming Outcome (code and paper sources)",
+  "upload_type": "software",
+  "description": "A two-phase revised simplex method in Python that returns a checkable certificate with every linear-programming outcome: optimal duals, Farkas vectors for infeasibility, rays for unboundedness, alternative optimal vertices and optimal rays, removed redundant rows, and an exact record of cycling with a switch to Bland's rule. Includes a separate certificate checker, 156 tests, experiments against SciPy/HiGHS, three machine-learning LPs (minibatch optimal transport, an MDP, basis pursuit), and the LaTeX sources and PDF of the accompanying preprint.",
+  "creators": [
+    {
+      "name": "Elboghdadi, Mohammed Ayman",
+      "affiliation": "Brownian Labs; Zewail City of Science and Technology"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "linear programming",
+    "revised simplex method",
+    "certificates",
+    "Farkas lemma",
+    "duality",
+    "optimal transport",
+    "reproducible research"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Mohammed-Ayman-2023/simplex-bases-as-certificates",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "version": "1.0.0"
+}
