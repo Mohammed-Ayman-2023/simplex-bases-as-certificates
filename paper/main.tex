@@ -1,6 +1,7 @@
 \documentclass{article}
 
 \usepackage{preprint}
+\raggedbottom
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{microtype}
@@ -8,6 +9,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs,tabularx,array,multirow}
 \usepackage{float}
+\usepackage[section]{placeins}
 \usepackage[labelsep=colon]{caption}
 \usepackage{enumitem}
 \usepackage{algorithm}
@@ -30,7 +32,11 @@
 \crefname{theorem}{Theorem}{Theorems}\crefname{lemma}{Lemma}{Lemmas}
 \crefname{proposition}{Proposition}{Propositions}
 
-\setlist{itemsep=0.1em,topsep=0.2em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.75}
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -72,35 +78,24 @@
 
 %===================================================================== abstract
 \begin{abstract}
-A linear program (LP) has exactly one of four outcomes: a unique optimum, many optima,
-no feasible point, or an objective that decreases without bound. Most solvers report this
-outcome as a status code, which a user cannot check. We show that the revised simplex
-method already holds a proof of each outcome in its final basis, and that recovering it
-costs at most one extra linear solve with the existing factorization per candidate column.
-We build a two-phase revised simplex method around this idea. With every result it returns
-a certificate that anyone can verify:
-\begin{itemize}
-  \item optimal dual values when the optimum is found;
-  \item a Farkas vector when the LP is infeasible;
-  \item a ray when the LP is unbounded;
-  \item a second optimal vertex or an optimal ray when the optimum is not unique;
-  \item the redundant constraints that were removed;
-  \item an exact record of cycling, followed by a switch to Bland's rule that is guaranteed
-        to terminate.
-\end{itemize}
-We also prove a simple result on dual values: when two correct solvers return different
-duals at a non-degenerate optimum, the difference must lie in the left null space of the
-constraint matrix. This explains the only disagreement we observed. We tested 163 LPs:
-13 classical special cases and 150 random instances. All statuses agree with the HiGHS
-solver. Every certificate passes a separate check, with violations below $10^{-11}$, and
-the check costs 1--4\% of the solve time. Further experiments keep the sequence of pivots
-fixed, so that the cost of one pivot and the number of pivots can be studied apart. We find
-three things. The revised method beats the full tableau only on sparse or large problems.
-On Klee--Minty cubes, Dantzig's and Bland's rules need exactly $2^n-1$ and $2F_{n+1}-1$
-pivots. Skipping periodic refactorization makes the solver both slower and about ten times
-less accurate. Finally, on three machine-learning LPs (minibatch optimal transport for flow
-matching, a Markov decision process, and basis pursuit), the vertex solutions and duals give
-one-to-one couplings, optimal policies, and sparse signals. Code and data are available at
+Linear-programming (LP) solvers usually report their result as a status code, such as
+``optimal'' or ``infeasible'', which the user cannot check. We show that the final basis of
+the revised simplex method already contains a proof of every LP outcome, and that recovering
+this proof costs at most one extra solve with the existing factorization per candidate
+column. Based on this idea, we build a two-phase revised simplex method that returns a
+checkable certificate with every result. It returns optimal duals at an optimum, a Farkas
+vector for an infeasible problem, and a ray for an unbounded one. When the optimum is not
+unique, it returns a second optimal vertex or an optimal ray. It also reports the redundant
+rows it removed and an exact record of cycling, followed by a switch to Bland's rule. We also
+prove that two correct solvers can return different duals at a non-degenerate optimum only if
+the difference lies in the left null space of the constraint matrix. On 163 test problems,
+every status agrees with HiGHS, and every certificate passes a separate check with violations
+below $10^{-11}$, at 1--4\% of the solve time. Experiments with a fixed pivot sequence give
+three results. The revised method beats the full tableau only on sparse or large problems.
+Dantzig's and Bland's rules need exactly $2^n-1$ and $2F_{n+1}-1$ pivots on Klee--Minty
+cubes. Skipping refactorization makes the solver slower and about ten times less accurate.
+Finally, in three machine-learning LPs, the vertex solutions and duals give one-to-one
+transport couplings, optimal policies and sparse signals. Code is available at
 \url{\repourl}.
 \end{abstract}
 
@@ -113,66 +108,50 @@ A linear program (LP) in standard form is
   \qquad A\in\R^{m\times n},\ \bb\ge\mathbf 0 .
 \end{equation}
 A maximization problem $\text{Max } z=\cc\T\x$ is written as $\text{Min } f=-(\cc\T\x)$.
-Slack, surplus and artificial variables continue the numbering of the original variables,
-as $x_{n+1},x_{n+2},\dots$ (\cref{app:method}). Every LP ends in exactly one of four ways:
-\begin{itemize}
-  \item it has a unique optimum;
-  \item it has many optima;
-  \item it has no feasible point (it is \emph{infeasible});
-  \item the objective decreases without bound (it is \emph{unbounded}).
-\end{itemize}
-Degeneracy and redundant constraints can appear in any of these cases and make them harder
-to handle.
+Slack, surplus and artificial variables continue the numbering of the original variables, as
+$x_{n+1},x_{n+2},\dots$ (\cref{app:method}). Every LP ends in exactly one of four ways: a
+unique optimum, many optima, no feasible point (\emph{infeasible}), or an objective that
+decreases without bound (\emph{unbounded}). Degeneracy and redundant constraints can appear in
+any of these cases.
 
-Dantzig's simplex method~\cite{dantzig1951maximization,dantzig1963linear} finds the outcome
-by moving from vertex to vertex of the feasible region. In practice the method is always
-used in its \emph{revised} form~\cite{dantzig1954product,maros2003computational,koberstein2005dual,huangfu2018parallelizing}.
-Instead of updating the whole simplex tableau after each pivot, the revised method stores a
-factorization of the $m\times m$ basis matrix $B$, and uses it to compute only the few
-numbers that a pivot needs.
+Dantzig's simplex method~\cite{dantzig1951maximization,dantzig1963linear} finds the outcome by
+moving from vertex to vertex of the feasible region. In practice it is always used in its
+\emph{revised} form~\cite{dantzig1954product,maros2003computational,koberstein2005dual,huangfu2018parallelizing}.
+Instead of updating the whole simplex tableau after each pivot, the revised method keeps a
+factorization of the $m\times m$ basis matrix $B$ and uses it to compute only the few numbers
+that a pivot needs.
 
-\paragraph{The problem.} Solvers know more than they report. A status such as
-``infeasible'' cannot be checked by the user. If two solvers return different dual values,
-the user cannot tell whether one of them is wrong or whether the duals are simply not
-unique. An optimal solution says nothing about whether other optimal solutions exist. Simple
-Python implementations of the simplex method used to expose these details, but they have left
-the standard scientific toolset: SciPy deprecated its \code{"simplex"} and
-\code{"revised simplex"} methods in version~1.9 and removed them in version~1.11, in favour
-of the HiGHS solvers~\cite{virtanen2020scipy,huangfu2018parallelizing}.
+\paragraph{The problem.} Solvers know more than they report. A status such as ``infeasible''
+cannot be checked by the user. If two solvers return different dual values, the user cannot
+tell whether one of them is wrong or whether the duals are simply not unique. An optimal
+solution does not say whether other optimal solutions exist. Simple Python implementations
+that exposed these details have left the standard scientific tools: SciPy deprecated its
+\code{"simplex"} and \code{"revised simplex"} methods in version~1.9 and removed them in
+version~1.11, in favour of HiGHS~\cite{virtanen2020scipy,huangfu2018parallelizing}.
 
-Several groups need these details. Teachers and students need them to understand the method,
-and modellers need them to debug infeasible or unbounded models. Recent machine-learning work
-also uses bases and duals directly, for example
-\begin{itemize}
-  \item optimal-transport couplings in generative models~\cite{tong2024improving,pooladian2023multisample};
-  \item LP formulations of Markov decision processes~\cite{manne1960linear,nachum2020reinforcement};
-  \item learned pivot rules~\cite{suriyanarayana2022deepsimplex,liu2024learning}.
-\end{itemize}
-This leads to the question we study: \emph{what does the final simplex basis prove about an
-LP, and how much does it cost to report that proof?}
+These details matter to several groups. Teachers and students need them to see how the method
+works, and modellers need them to debug infeasible or unbounded models. Machine-learning
+methods also use bases and duals directly, for example optimal-transport
+couplings~\cite{tong2024improving,pooladian2023multisample}, LP formulations of Markov
+decision processes~\cite{manne1960linear,nachum2020reinforcement} and learned pivot
+rules~\cite{suriyanarayana2022deepsimplex,liu2024learning}. We therefore ask: \emph{what does the final simplex basis prove about an LP, and how much
+does it cost to report that proof?}
 
 \paragraph{Contributions.}
 \begin{enumerate}[label=(\roman*)]
-  \item \textbf{A certificate for every outcome.} We list, for each LP outcome, a quantity
-        that the revised method already computes with one forward solve (FTRAN) or one backward
-        solve (BTRAN). We prove that each quantity is a valid certificate, and we build a
-        two-phase method that returns it (\cref{sec:interface,sec:cycling}).
-  \item \textbf{Exact handling of degeneracy and redundancy.}
-        \begin{itemize}
-          \item We detect cycling exactly, by noticing when a basis repeats, and then switch to
-                Bland's rule, which is guaranteed to terminate.
-          \item We remove redundant rows during Phase~I.
-          \item We prove that at a non-degenerate optimum, two correct sets of duals can differ
-                only by a vector in the left null space of $A$ (\cref{sec:cycling,sec:duals}).
-        \end{itemize}
-  \item \textbf{A careful, reproducible evaluation} (\cref{sec:experiments}).
-        \begin{itemize}
-          \item We check every outcome and certificate on 163 LPs, against HiGHS and with a
-                separate checking routine.
-          \item We fix the pivot sequence so that the cost of one pivot can be measured apart
-                from the number of pivots.
-          \item We show what vertex solutions and duals provide in three machine-learning LPs.
-        \end{itemize}
+  \item \textbf{A certificate for every outcome.} For each outcome, we identify a quantity that
+        the revised method already computes with one forward solve (FTRAN) or one backward solve
+        (BTRAN). We prove that this quantity is a valid certificate, and we build a two-phase
+        method that returns it (\cref{sec:interface}).
+  \item \textbf{Exact handling of degeneracy and redundancy.} The method detects cycling by
+        noticing a repeated basis and then switches to Bland's rule. It also removes redundant
+        rows in Phase~I. We prove that at a non-degenerate optimum, two correct sets of duals
+        can differ only by a vector in the left null space of $A$
+        (\cref{sec:cycling,sec:duals}).
+  \item \textbf{A reproducible evaluation.} We check all outcomes and certificates on 163 LPs,
+        against HiGHS and with a separate routine. We fix the pivot sequence so that the cost of
+        one pivot can be measured separately from the number of pivots. We also show what vertex
+        solutions and duals provide in three machine-learning LPs (\cref{sec:experiments}).
 \end{enumerate}
 
 %===================================================================== 2
@@ -180,29 +159,27 @@ LP, and how much does it cost to report that proof?}
 
 \subsection{The revised simplex method}
 
-A \emph{basis} $\B$ is a set of $m$ column indices for which the basis matrix $B=A_{:,\B}$
-is invertible. The remaining indices $\N$ are \emph{non-basic}, with $N=A_{:,\N}$. The basic
-solution sets $\x_N=\mathbf 0$ and $\x_B=B^{-1}\bb$; it is a \emph{basic feasible solution}
-(BFS) if $\x_B\ge\mathbf 0$. The BFSs are exactly the vertices of the feasible region
-$P=\{\x:A\x=\bb,\x\ge\mathbf0\}$, and if an LP has an optimum, then some BFS is
+A \emph{basis} $\B$ is a set of $m$ column indices for which the matrix $B=A_{:,\B}$ is
+invertible. The other indices $\N$ are \emph{non-basic}, and $N=A_{:,\N}$. The basic solution
+sets $\x_N=\mathbf 0$ and $\x_B=B^{-1}\bb$. It is a \emph{basic feasible solution} (BFS) if
+$\x_B\ge\mathbf 0$. The BFSs are exactly the vertices of the feasible region
+$P=\{\x:A\x=\bb,\x\ge\mathbf0\}$, and if an LP has an optimum, some BFS is
 optimal~\cite{bertsimas1997introduction,luenberger2021linear}. Writing $\x_B$ in terms of
 $\x_N$ gives
 \begin{equation}\label{eq:reduced}
-  f(\x)=\lam\T\bb+\rr_N\T\x_N,\qquad \lam\T=\cc_B\T B^{-1},\qquad r_j=c_j-\lam\T\aaa_j.
+  f(\x)=\lam\T\bb+\rr_N\T\x_N,\qquad \lam\T=\cc_B\T B^{-1},\qquad r_j=c_j-\lam\T\aaa_j,
 \end{equation}
-Here $\lam$ is the vector of \emph{simplex multipliers} and $r_j$ is the \emph{relative cost}
+where $\lam$ are the \emph{simplex multipliers} and $r_j$ is the \emph{relative cost}
 (reduced cost) of column $j$.
 
-A pivot works as follows:
+One pivot works as follows:
 \begin{enumerate}
-  \item If some $r_q<0$, increasing the non-basic $x_q$ lowers $f$, so $x_q$ \emph{enters}
-        the basis.
-  \item While $x_q$ grows to $\theta$, the basic variables change as
-        $\x_B(\theta)=\x_B-\theta\dd$ with $\dd=B^{-1}\aaa_q$, and the objective changes as
-        $f(\theta)=f+\theta r_q$.
-  \item The step stops at the \emph{minimum ratio}
-        $\theta^\star=\min\{x_{B_i}/d_i:d_i>0\}$. The basic variable that reaches zero, at
-        position $p$, \emph{leaves} the basis.
+  \item If some $r_q<0$, raising the non-basic $x_q$ lowers $f$, so $x_q$ \emph{enters} the
+        basis.
+  \item As $x_q$ grows to $\theta$, the basic variables change as $\x_B-\theta\dd$, with
+        $\dd=B^{-1}\aaa_q$, and $f$ changes by $\theta r_q$.
+  \item The step stops at the \emph{minimum ratio} $\theta^\star=\min\{x_{B_i}/d_i:d_i>0\}$.
+        The basic variable at position $p$ that reaches zero \emph{leaves} the basis.
   \item The new inverse is $E\,B^{-1}$, where the \emph{eta matrix} $E$ differs from the
         identity only in column $p$~\cite{dantzig1954product}.
 \end{enumerate}
@@ -212,89 +189,52 @@ Each iteration therefore needs only two solves with $B$:
   \textsc{ftran}:\ \dd=B^{-1}\aaa_q.
 \end{equation}
 
-Practical codes store a sparse LU factorization of $B$, update it after each pivot, and
-recompute it from scratch from time to time. This last step, called \emph{re-inversion},
-limits both the cost and the round-off error of the
-updates~\cite{markowitz1957elimination,bartels1969simplex,forrest1972updated}. A pivot with
-$\theta^\star=0$ is \emph{degenerate}. Degenerate pivots can make the method
-\emph{cycle}~\cite{hoffman1953cycling,beale1955cycling}, which Bland's smallest-index rule
-prevents~\cite{bland1977new}. Both Dantzig's rule and Bland's rule can need exponentially many
-pivots~\cite{klee1972good,avis1978notes}, yet the method is fast in practice. Smoothed
-analysis explains why~\cite{spielman2004smoothed,dadush2020friendly,bach2025optimal}.
+Practical codes store a sparse LU factorization of $B$. They update it after each pivot and
+recompute it from scratch from time to time; this \emph{re-inversion} limits both the cost
+and the round-off error of the updates~\cite{markowitz1957elimination,bartels1969simplex,forrest1972updated}.
+A pivot with $\theta^\star=0$ is \emph{degenerate}. Degenerate pivots can make the method
+\emph{cycle}~\cite{hoffman1953cycling,beale1955cycling}, and Bland's smallest-index rule prevents
+this~\cite{bland1977new}. Dantzig's and Bland's rules can both need exponentially many
+pivots~\cite{klee1972good,avis1978notes}, yet the method is fast in practice, as smoothed
+analysis explains~\cite{spielman2004smoothed,dadush2020friendly,bach2025optimal}.
 
 \subsection{Certificates and how solvers report them}
 
-Each LP outcome has a classical certificate~\cite{bertsimas1997introduction}, i.e.\ a short
-proof that anyone can check:
+Each LP outcome has a classical \emph{certificate}, a short proof that anyone can
+check~\cite{bertsimas1997introduction}:
 \begin{itemize}
-  \item \textbf{Optimality:} a primal--dual pair with equal objective values.
-  \item \textbf{Infeasibility:} a \emph{Farkas vector} $\lam$ with $A\T\lam\le\mathbf 0$ and
-        $\bb\T\lam>0$.
-  \item \textbf{Unboundedness:} a direction $\delt\ge\mathbf 0$ with $A\delt=\mathbf 0$ and
+  \item optimality is proved by a primal--dual pair with equal objective values;
+  \item infeasibility is proved by a \emph{Farkas vector} $\lam$ with $A\T\lam\le\mathbf 0$
+        and $\bb\T\lam>0$;
+  \item unboundedness is proved by a direction $\delt\ge\mathbf 0$ with $A\delt=\mathbf 0$ and
         $\cc\T\delt<0$.
 \end{itemize}
-Production solvers use dual simplex methods with steepest-edge or Devex pricing, presolve
-and hyper-sparse linear
-algebra~\cite{goldfarb1977practicable,forrest1992steepest,harris1973pivot,hall2005hyper,huangfu2018parallelizing}.
-They compute some of these certificates internally. Their user interfaces, however, usually
-return primal and dual vectors only for optimal problems, and only a status otherwise.
-SciPy's \code{linprog}, for example, returns the status 2 (infeasible) or 3 (unbounded)
-without a proof~\cite{virtanen2020scipy}.
+Production solvers (dual simplex methods with steepest-edge or Devex pricing, presolve and
+hyper-sparse linear algebra~\cite{goldfarb1977practicable,forrest1992steepest,harris1973pivot,hall2005hyper,huangfu2018parallelizing})
+compute some of these internally. Their user interfaces, however, usually return primal and
+dual vectors only for optimal problems, and only a status otherwise. SciPy's \code{linprog},
+for example, returns status 2 (infeasible) or 3 (unbounded) without a
+proof~\cite{virtanen2020scipy}.
 
-\paragraph{Scope of comparison.} We compare our method with two references:
-\begin{itemize}
-  \item the full-tableau simplex method with the same pivot rule, which isolates the effect of
-        the revised organization;
-  \item HiGHS through SciPy (\code{highs}, the dual simplex method \code{highs-ds}, and the
-        interior-point method \code{highs-ipm} with crossover), which serves as the reference
-        for correctness.
-\end{itemize}
-This is a study of correctness and design choices, not a speed race. Our code is a few
-hundred lines of Python with dense LU factors and primal pricing; HiGHS is a mature,
-compiled solver.
+\paragraph{Scope of comparison.} We compare with two references. The full-tableau method
+with the same pivot rule isolates the effect of the revised organization. HiGHS, called
+through SciPy (\code{highs}, the dual simplex method \code{highs-ds}, and the interior-point
+method \code{highs-ipm} with crossover), is the reference for correctness. This is a study of
+correctness and design choices, not a speed race. Our code is a few hundred lines of Python
+with dense LU factors and primal pricing, whereas HiGHS is a mature compiled solver.
 
 %===================================================================== 3
 \section{A certified revised simplex method}\label{sec:method}
 
 \subsection{One certificate for each outcome}\label{sec:interface}
 
-Every certificate comes from the two solves in \cref{eq:kernels}, applied to a basis that
-the method visits anyway.
-
-\textbf{Optimum.} At an optimal basis, BTRAN gives $\lam$ with $\cc-A\T\lam=\rr\ge\mathbf0$.
-Hence $\lam$ is dual feasible and $\bb\T\lam=\cc\T\x$, which proves optimality
-(\cref{app:proofs}).
-
-\textbf{Unbounded.} Suppose pricing finds $r_q<0$, but FTRAN gives $\dd\le\mathbf0$. Then
-the vector $\delt$ with $\delt_B=-\dd$, $\delta_q=1$ and zeros elsewhere is a direction along
-which the objective decreases without bound, since $\cc\T\delt=r_q<0$.
-
-\textbf{Infeasible.} The certificate comes from the optimal basis of the Phase~I problem
-\begin{equation}\label{eq:phase1}
-  \text{Min } w=\textstyle\sum_{k\in\mathcal A}x_k
-  \quad\text{s.t.}\quad A\x+I_{\mathcal A}\x_{\mathcal A}=\bb,\quad \x,\x_{\mathcal A}\ge\mathbf 0,
-\end{equation}
-where the artificial variables $\x_{\mathcal A}$ give a feasible starting point.
-\begin{theorem}[Phase~I gives a Farkas certificate]\label{thm:farkas}
-Problem \eqref{eq:lp} is feasible if and only if $w^\star=0$. If $w^\star>0$, the Phase~I
-multipliers satisfy $A\T\lam\le\mathbf 0$ on the original columns and $\bb\T\lam=w^\star>0$.
-\end{theorem}
-The proof is short. At the Phase~I optimum, every original column has
-$r_j=0-\lam\T\aaa_j\ge 0$, and $\bb\T\lam=w^\star$ by the duality identity above. If some
-$\x\ge\mathbf 0$ satisfied $A\x=\bb$, we would get $0<w^\star=\lam\T A\x\le0$, which is
-impossible.
-
-\textbf{Many optima.} Suppose a non-basic $q$ has $r_q=0$ at the optimum. If its ratio test
-gives $\theta^\star>0$, the pivot leads to a different optimal vertex. If $\dd\le\mathbf 0$,
-we obtain an \emph{optimal} ray, along which every point is optimal.
-
-\Cref{tab:interface} lists all cases, and \cref{alg:certified} is the method that returns
-them.
+All certificates come from the two solves in \cref{eq:kernels}, applied to a basis that the
+method visits anyway. \Cref{tab:interface} summarizes them, and \cref{alg:certified} gives
+the method that returns them.
 
 \begin{table}[t]
-\caption{\textbf{One certificate for each outcome.} For each outcome we list how the revised
-simplex method detects it, the certificate it returns, and the extra work needed beyond the
-solve itself.}
+\caption{\textbf{One certificate for each outcome.} How the revised simplex method detects
+each outcome, the certificate it returns, and the extra work beyond the solve itself.}
 \label{tab:interface}
 \centering\small
 \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm} l@{}}
@@ -312,6 +252,34 @@ Cycling & a basis repeats & the cycle; switch to Bland (\cref{lem:revisit}) & a 
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\paragraph{Optimum.} At an optimal basis, BTRAN gives $\lam$ with $\cc-A\T\lam=\rr\ge\mathbf0$.
+So $\lam$ is dual feasible and $\bb\T\lam=\cc\T\x$, which proves optimality
+(\cref{app:proofs}).
+
+\paragraph{Unbounded.} Suppose pricing finds $r_q<0$ but FTRAN gives $\dd\le\mathbf0$. Then
+the vector $\delt$ with $\delt_B=-\dd$, $\delta_q=1$ and zeros elsewhere is a feasible
+direction with $\cc\T\delt=r_q<0$, so the objective decreases without bound along it.
+
+\paragraph{Infeasible.} This certificate comes from the optimal basis of the Phase~I problem
+\begin{equation}\label{eq:phase1}
+  \text{Min } w=\textstyle\sum_{k\in\mathcal A}x_k
+  \quad\text{s.t.}\quad A\x+I_{\mathcal A}\x_{\mathcal A}=\bb,\quad \x,\x_{\mathcal A}\ge\mathbf 0,
+\end{equation}
+whose artificial variables $\x_{\mathcal A}$ give a feasible starting point.
+\begin{theorem}[Phase~I gives a Farkas certificate]\label{thm:farkas}
+Problem \eqref{eq:lp} is feasible if and only if $w^\star=0$. If $w^\star>0$, the Phase~I
+multipliers satisfy $A\T\lam\le\mathbf 0$ on the original columns and $\bb\T\lam=w^\star>0$.
+\end{theorem}
+\begin{proof}
+At the Phase~I optimum, every original column has $r_j=0-\lam\T\aaa_j\ge 0$, and
+$\bb\T\lam=w^\star$. If some $\x\ge\mathbf 0$ satisfied $A\x=\bb$, we would get
+$0<w^\star=\lam\T A\x\le0$, which is impossible.
+\end{proof}
+
+\paragraph{Many optima.} Suppose a non-basic $q$ has $r_q=0$ at the optimum. If its ratio test
+gives $\theta^\star>0$, the pivot leads to a different optimal vertex. If $\dd\le\mathbf 0$,
+we get an \emph{optimal} ray, on which every point is optimal.
 
 \begin{algorithm}[t]
 \caption{Certified two-phase revised simplex method}\label{alg:certified}
@@ -337,67 +305,64 @@ Cycling & a basis repeats & the cycle; switch to Bland (\cref{lem:revisit}) & a 
 
 \subsection{Detecting cycling and removing redundant rows}\label{sec:cycling}
 
-Anti-cycling rules are usually applied all the time, and they have a cost. On our
-instances, Bland's rule needs 6--9 times more pivots than Dantzig's rule (\cref{sec:pivots}).
-If cycling is \emph{detected} instead, the method pays this cost only when cycling actually
-happens.
+Anti-cycling rules are usually applied all the time, and they have a cost: on our problems,
+Bland's rule needs 6--9 times more pivots than Dantzig's rule (\cref{sec:pivots}). If cycling is
+\emph{detected} instead, this cost is paid only when cycling actually happens.
 \begin{lemma}[Exact cycle detection]\label{lem:revisit}
-If the simplex method visits the same basis twice, then every pivot between the two visits
-was degenerate. Switching to Bland's rule at the second visit guarantees that the method
-terminates.
+If the simplex method visits the same basis twice, every pivot between the two visits was
+degenerate. Switching to Bland's rule at the second visit guarantees termination.
 \end{lemma}
-The objective $f$ never increases, and it is determined by the basis, so it is equal at the
-two visits. Every step in between therefore had $\theta^\star=0$. Bland's rule terminates
-from any starting basis~\cite{bland1977new}. We store each basis as a set, so the test is a
-single hash-table lookup.
+\begin{proof}
+The objective never increases and is determined by the basis, so it is equal at the two
+visits; hence every step in between had $\theta^\star=0$. Bland's rule terminates from any
+starting basis~\cite{bland1977new}.
+\end{proof}
+We store each basis as a set, so the test is a single hash-table lookup.
 
-Redundant equality rows make $\operatorname{rank}A<m$. They show up at the end of Phase~I
-as artificial variables that cannot leave the basis:
+Redundant equality rows make $\operatorname{rank}A<m$. They appear at the end of Phase~I as
+artificial variables that cannot leave the basis.
 \begin{lemma}[Remove an artificial, or remove a redundant row]\label{lem:redundant}
-Let the artificial variable $x^a_k$, which belongs to row $i$, be basic at value $0$ in
-position $p$, and let $\rhob\T=\e_p\T B^{-1}$. If $\rhob\T\aaa_j\neq0$ for some original
-column $j$, a degenerate pivot removes $x^a_k$ from the basis. Otherwise
-$\rhob\T A=\mathbf 0$ and $\rho_i=1$, so row $i$ is a combination of the other rows. It can
-then be deleted, and the remaining basis stays invertible.
+Let the artificial variable $x^a_k$ of row $i$ be basic at value $0$ in position $p$, and let
+$\rhob\T=\e_p\T B^{-1}$. If $\rhob\T\aaa_j\neq0$ for some original column $j$, a degenerate pivot
+removes $x^a_k$ from the basis. Otherwise $\rhob\T A=\mathbf 0$ and $\rho_i=1$, so row $i$ is a
+combination of the other rows; it can be deleted, and the remaining basis stays invertible.
 \end{lemma}
+The proof is in \cref{app:proofs}.
 
 \subsection{Why two correct solvers can return different duals}\label{sec:duals}
 
-A redundant row does not change the primal solution, but it does make the duals
-non-unique. To compare two solvers fairly, we need to know which differences in the duals
-are allowed.
+A redundant row does not change the primal solution, but it makes the duals non-unique. To
+compare two solvers fairly, we need to know which differences in the duals are allowed.
 \begin{theorem}[Dual differences lie in the left null space]\label{thm:duals}
 Let $\x^\star$ be an optimal solution of \eqref{eq:lp} whose positive entries
 $S=\{j:x^\star_j>0\}$ satisfy $\operatorname{rank}A_{:,S}=\operatorname{rank}A$. Then any two
 optimal dual solutions $\y,\y'$ satisfy $\y-\y'\in\ker A\T$. Conversely, $\y+\rhob$ is dual
-optimal for every $\rhob\in\ker A\T$. If, in addition, $\operatorname{rank}A=m$, the dual
-optimum is unique.
+optimal for every $\rhob\in\ker A\T$. If also $\operatorname{rank}A=m$, the dual optimum is
+unique.
 \end{theorem}
 \begin{proof}
 By complementary slackness, $\aaa_j\T\y=c_j=\aaa_j\T\y'$ for every $j\in S$, so
 $A_{:,S}\T(\y-\y')=\mathbf 0$. The columns of $A_{:,S}$ span the column space of $A$, so
 $\y-\y'$ is orthogonal to every column of $A$. Conversely, if $A\T\rhob=\mathbf0$, then
-$\rhob\T\bb=\rhob\T A\x^\star=0$, so $\y+\rhob$ is feasible and has the same objective value.
-If $\operatorname{rank}A=m$, then $\ker A\T=\{\mathbf 0\}$.
+$\rhob\T\bb=\rhob\T A\x^\star=0$, so $\y+\rhob$ is feasible with the same objective value. If
+$\operatorname{rank}A=m$, then $\ker A\T=\{\mathbf 0\}$.
 \end{proof}
-The condition on $S$ holds at every non-degenerate optimal BFS, because its $m$ basic
-columns are positive and span $\R^m$. In practice, \cref{thm:duals} turns a dual mismatch
-between two solvers into something we can check. The mismatch is legitimate exactly when
-the difference lies in $\ker A\T$, which is the space of row dependencies that
-\cref{lem:redundant} finds. At a degenerate optimum the duals can have additional freedom,
-which the theorem does not cover.
+The condition on $S$ holds at every non-degenerate optimal BFS, because its $m$ basic columns
+are positive and span $\R^m$. In practice, the theorem turns a dual mismatch between two
+solvers into something we can check: the mismatch is legitimate exactly when the difference
+lies in $\ker A\T$, the space of row dependencies that \cref{lem:redundant} finds. At a
+degenerate optimum the duals can have more freedom, which the theorem does not cover.
+\Cref{fig:geometry} shows the certificates on small two-variable problems.
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.94\linewidth]{figures/fig_geometry.pdf}
-\caption{\textbf{What the solver returns on two-variable problems.} All panels are drawn from
-the solver's output.
-(a) A unique optimum, with the paths of Dantzig's rule (2 pivots) and Bland's rule (3 pivots).
-(b) A whole optimal edge: $r_1=0$ at $(0,\tfrac52)$, and one FTRAN gives the second optimal
-vertex $(3,1)$.
-(c) An unbounded problem: the returned ray $(20,10)+t(0,1)$, along which $z=50+t$.
-(d) An infeasible problem: Phase~I stops at $w^\star=4$, and the returned $\lam=(-4,1)$
-satisfies $A\T\lam\le\mathbf0$ and $\bb\T\lam=4$.}
+\includegraphics[width=0.74\linewidth]{figures/fig_geometry.pdf}
+\caption{\textbf{What the solver returns on two-variable problems} (drawn from the solver's
+output). (a) A unique optimum, with the paths of Dantzig's rule (2 pivots) and Bland's rule
+(3 pivots). (b) An optimal edge: $r_1=0$ at $(0,\tfrac52)$, and one FTRAN gives the second
+optimal vertex $(3,1)$. (c) An unbounded problem: the ray $(20,10)+t(0,1)$, along which
+$z=50+t$. (d) An infeasible problem: Phase~I stops at $w^\star=4$, and $\lam=(-4,1)$ satisfies
+$A\T\lam\le\mathbf0$ and $\bb\T\lam=4$.}
 \label{fig:geometry}
 \end{figure}
 
@@ -406,84 +371,63 @@ satisfies $A\T\lam\le\mathbf0$ and $\bb\T\lam=4$.}
 
 \subsection{Setup}\label{sec:setup}
 
-\paragraph{Implementation.} The solver follows \cref{alg:certified}. It offers three ways
-to represent $B^{-1}$:
-\begin{itemize}
-  \item the explicit inverse;
-  \item the product form of the inverse (PFI);
-  \item an LU factorization with a file of eta updates~\cite{dantzig1954product,maros2003computational}.
-\end{itemize}
-It also offers three pricing rules: Dantzig's rule, Bland's rule, and steepest edge with
-exactly computed norms~\cite{goldfarb1977practicable} (\cref{app:method}). Unless we say
-otherwise, we use:
-\begin{itemize}
-  \item Dantzig pricing;
-  \item LU with eta updates and re-inversion every $k=50$ updates;
-  \item the tolerance $\varepsilon=10^{-9}$;
-  \item automatic cycle detection.
-\end{itemize}
+\paragraph{Implementation.} The solver follows \cref{alg:certified}. It offers three ways to
+represent $B^{-1}$: the explicit inverse, the product form of the inverse (PFI), and an LU
+factorization with a file of eta updates~\cite{dantzig1954product,maros2003computational}. It
+also offers three pricing rules: Dantzig's rule, Bland's rule, and steepest edge with exactly
+computed norms~\cite{goldfarb1977practicable} (\cref{app:method}). Unless stated otherwise, we
+use Dantzig pricing, LU with eta updates re-inverted every $k=50$ updates, the tolerance
+$\varepsilon=10^{-9}$, and automatic cycle detection.
 
 \paragraph{Test problems.}
 \begin{itemize}
   \item a catalogue of 13 small problems that covers every classical special case
         (\cref{app:catalogue});
   \item 150 random LPs in three families, used to check certificates;
-  \item random dense and sparse ``packing'' LPs, with $A\ge0$, which are always feasible
-        and bounded;
-  \item random general LPs with $40\%$ $\le$, $40\%$ $\ge$ and $20\%$ $=$ rows;
+  \item random dense and sparse \emph{packing} LPs with $A\ge0$, which are always feasible and
+        bounded;
+  \item random general LPs with 40\% $\le$, 40\% $\ge$ and 20\% $=$ rows;
   \item Klee--Minty cubes.
 \end{itemize}
 
-\paragraph{Checking.} A separate routine checks every certificate using only $A$, $\bb$,
-$\cc$ and the returned vectors (\cref{app:protocol}). It uses only the standard-form data and the returned vectors, and it does not call any solver
-routine. The reference solver is \code{scipy.optimize.linprog} (SciPy 1.18.1)
-with HiGHS.
-
-\paragraph{Environment.} All runs use Python 3.13 and NumPy 2.5.3 on one Linux machine.
-Times are the best of several runs and can only be compared within this study. All random
-instances use fixed seeds.
+\paragraph{Checking and environment.} A separate routine checks every certificate using only
+$A$, $\bb$, $\cc$ and the returned vectors; it does not call any solver routine
+(\cref{app:protocol}). The reference solver is \code{scipy.optimize.linprog} (SciPy 1.18.1) with
+HiGHS. All runs use Python 3.13 and NumPy 2.5.3 on one Linux machine. Times are the best of
+several runs and are comparable only within this study. All random instances use fixed seeds.
 
 \subsection{Are the certificates correct?}\label{sec:correct}
 
-\Cref{tab:main} reports the 13 catalogue problems:
-\begin{itemize}
-  \item The status agrees with HiGHS on all 13 problems.
-  \item Objective values and primal solutions agree to within $10^{-15}$.
-  \item Every returned certificate passes the separate check, with violations of at most
-        $2\cdot10^{-16}$.
-\end{itemize}
-The only disagreement is in the duals of problem S6 ($\|\Delta\y^\star\|_\infty=1.5$), and it
-is exactly the case that \cref{thm:duals} describes. S6 has the row dependency
-$\rhob=(1,1,-1)$, i.e.\ row~3 is the sum of rows 1 and~2, and its optimum $(3,1,0)$ is
-non-degenerate. Our solver removes the redundant row and returns $\y=(\tfrac32,-\tfrac12,0)$.
-HiGHS returns $(0,-2,\tfrac32)$. The difference is exactly $-\tfrac32\rhob$, so both answers
-are correct.
+\Cref{tab:main} reports the 13 catalogue problems. The status agrees with HiGHS on all of
+them, and objective values and primal solutions agree to within $10^{-15}$. Every certificate
+passes the separate check, with violations of at most $2\cdot10^{-16}$.
+
+The only disagreement is in the duals of problem S6, where $\|\Delta\y^\star\|_\infty=1.5$. This
+is exactly the case described by \cref{thm:duals}. In S6, row~3 is the sum of rows 1 and~2,
+so $\rhob=(1,1,-1)$ lies in $\ker A\T$, and the optimum $(3,1,0)$ is non-degenerate. Our
+solver removes the redundant row and returns $\y=(\tfrac32,-\tfrac12,0)$, while HiGHS returns
+$(0,-2,\tfrac32)$. The difference is exactly $-\tfrac32\rhob$, so both answers are correct.
 
 \begin{table}[t]
 \caption{\textbf{Certified outcomes on the 13 catalogue problems.} ``check viol.'' is the
-largest violation of the certificate's defining equations and inequalities, computed by the
-separate checking routine. $^\ddagger$This difference is allowed by \cref{thm:duals}. Full
-logs are in \cref{app:results,app:logs}.}
+largest violation of the certificate's defining conditions, computed by the separate checking
+routine. $^\ddagger$A difference allowed by \cref{thm:duals}.}
 \label{tab:main}
 \centering\scriptsize\setlength{\tabcolsep}{3.2pt}
 \resizebox{\linewidth}{!}{\input{generated/tab_main.tex}}
 \end{table}
 
-\paragraph{The certificates are also correct on random problems, and they are cheap.}
-\Cref{tab:certs} repeats the check on 150 random LPs with $10\le m\le80$, in three families
-of 50:
+\paragraph{Random problems.} \Cref{tab:certs} repeats the check on 150 random LPs with
+$10\le m\le80$, in three families of 50: feasible and bounded problems, problems with a hidden
+contradiction among the rows, and problems with mixed signs (``indefinite''), all of which
+turned out to be unbounded. All 150 statuses agree with HiGHS, and all certificates pass the
+separate check:
 \begin{itemize}
-  \item feasible and bounded problems;
-  \item problems with a hidden contradiction among the rows;
-  \item problems with mixed signs (``indefinite''), all of which turned out to be unbounded.
-\end{itemize}
-All 150 statuses agree with HiGHS. The certificates pass the separate check as follows:
-\begin{itemize}
-  \item Every optimum is primal and dual feasible and satisfies strong duality to within
-        $7\cdot10^{-14}$.
-  \item Every Farkas vector satisfies $A\T\lam\le\mathbf0$ to within $3\cdot10^{-14}$, with
-        $\bb\T\lam\ge1.66$.
-  \item Every ray satisfies $A\delt=\mathbf0$ to within $10^{-11}$, with $\cc\T\delt\le-2.19$.
+  \item every optimum is primal and dual feasible and satisfies strong duality to within
+        $7\cdot10^{-14}$;
+  \item every Farkas vector satisfies $A\T\lam\le\mathbf0$ to within $3\cdot10^{-14}$, with
+        $\bb\T\lam\ge1.66$;
+  \item every ray satisfies $A\delt=\mathbf0$ to within $10^{-11}$, with $\cc\T\delt\le-2.19$.
 \end{itemize}
 The check takes 1--4\% of the solve time, so returning certificates adds almost no cost.
 
@@ -495,58 +439,76 @@ The last column gives the time of the check as a fraction of the solve time.}
 \resizebox{\linewidth}{!}{\input{generated/tab_certs.tex}}
 \end{table}
 
-\paragraph{Cycling is detected exactly.}
-\begin{itemize}
-  \item On Beale's example~\cite{beale1955cycling} without cycle detection, Dantzig's rule
-        returns to its first basis after six degenerate pivots (\cref{app:logs}).
-  \item With detection, the repeat is found at pivot~6. Bland's rule then takes over and
-        reaches the optimum $(\tfrac1{25},0,1,0)$ after 12 pivots in total; Bland's rule from
-        the start needs 6.
-  \item In the 150 random LPs of \cref{tab:certs}, no basis was ever repeated. Detection
-        therefore never changed a pivot sequence there and never caused the slowdown of
-        Bland's rule.
-\end{itemize}
+\paragraph{Cycling.} On Beale's example~\cite{beale1955cycling}, Dantzig's rule without cycle
+detection returns to its first basis after six degenerate pivots (\cref{app:logs}). With
+detection, the repeat is found at pivot~6, Bland's rule takes over, and the optimum
+$(\tfrac1{25},0,1,0)$ is reached after 12 pivots in total, against 6 for Bland's rule from the
+start. In the 150 random LPs no basis ever repeated, so detection never changed a pivot
+sequence and never caused the slowdown of Bland's rule.
 
 \subsection{When does the revised method beat the full tableau?}\label{sec:organization}
 
 With the same pivot rule, the tableau and the revised method make exactly the same pivots.
-Only the work per pivot is different. This lets us compare the two organizations fairly.
+Only the work per pivot differs, so the two organizations can be compared fairly.
 
-\paragraph{Sparsity matters more than size.} On sparse packing LPs (2\% non-zeros, $n=5m$),
-both codes perform the same pivots (\cref{tab:sparse}). The work per pivot grows like
-$m^2+\operatorname{nnz}(A)$ for the revised method and like $m(n+m)$ for the tableau. The
-revised method is slower than the tableau at $m=100$ (it runs at $0.5\times$ the tableau's speed),
-but faster at $m=200$ ($1.4\times$) and at $m=400$ ($2.7\times$).
-On dense problems (\cref{fig:scaling}), pricing alone costs $\Theta(mn)$ per pivot, so the two
-organizations differ only by constant factors. In Python, the vectorized tableau is faster for
-$m\le100$ (in all 9 instances), and LU with eta updates is faster for $m\ge200$ (in all 6
-instances). At $m=\EoneM$, LU with eta updates takes \EoneLU\,ms, the tableau \EoneTab\,ms,
-the explicit inverse \EoneExp\,ms, and PFI \EonePFI\,ms.
+\paragraph{Sparse problems.} On sparse packing LPs (2\% non-zeros, $n=5m$), the work per pivot
+grows like $m^2+\operatorname{nnz}(A)$ for the revised method and like $m(n+m)$ for the tableau
+(\cref{tab:sparse}). The revised method is slower than the tableau at $m=100$ (it runs at
+$0.5\times$ the tableau's speed). It is faster at $m=200$ ($1.4\times$) and at $m=400$
+($2.7\times$).
 
 \begin{table}[t]
 \caption{\textbf{Same pivots, different organization.} Sparse packing LPs (2\% non-zeros,
-$n=5m$). RSM and the tableau follow the same pivot sequence. HiGHS is shown for scale.}
+$n=5m$). RSM and the tableau follow the same pivot sequence; HiGHS is shown for scale.}
 \label{tab:sparse}
 \centering\small
 \input{generated/tab_sparse.tex}
 \end{table}
 
+\paragraph{Dense problems.} On dense problems (\cref{fig:scaling}), pricing alone costs
+$\Theta(mn)$ per pivot, so the two organizations differ only by constant factors. In Python,
+the vectorized tableau is faster for $m\le100$ (in all 9 instances), and LU with eta updates is
+faster for $m\ge200$ (in all 6). At $m=\EoneM$, the times are \EoneLU\,ms for LU with eta
+updates, \EoneTab\,ms for the tableau, \EoneExp\,ms for the explicit inverse, and \EonePFI\,ms
+for PFI.
+
+\paragraph{Why HiGHS is faster.} HiGHS is up to about $100\times$ faster on the sparse problems,
+mainly because its dual simplex method with steepest-edge pricing needs far fewer pivots (587
+against 2727 at $m=200$). On dense general LPs it needs $0.8m$ to $1.5m$ pivots, against up to
+$8.5m$ for our Phase~II (\cref{app:extra}).
+
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_scaling.pdf}
-\caption{\textbf{On dense problems the organizations differ by constant factors.} Dense
-packing LPs ($n=2m$; mean of 3 seeds). (a) Time of the three representations of $B^{-1}$,
-the tableau and HiGHS. (b) Number of pivots for our primal method and for HiGHS' dual
-simplex method; both grow roughly linearly in $m$.}
+\includegraphics[width=0.95\linewidth]{figures/fig_scaling.pdf}
+\caption{\textbf{Dense packing LPs} ($n=2m$; mean of 3 seeds). (a) Time of the three
+representations of $B^{-1}$, the tableau and HiGHS. (b) Number of pivots of our primal method
+and of HiGHS' dual simplex method; both grow roughly linearly in $m$.}
 \label{fig:scaling}
 \end{figure}
 
-\paragraph{HiGHS is faster mainly because it needs fewer pivots.} On the sparse problems
-HiGHS is up to about $100\times$ faster, mostly because its dual simplex method with
-steepest-edge pricing needs far fewer pivots: 587 against 2727 at $m=200$. On dense general
-LPs it needs $0.8m$ to $1.5m$ pivots, against up to $8.5m$ for our Phase~II (\cref{app:extra}).
-
 \subsection{What controls the number of pivots and the accuracy?}\label{sec:pivots}
+
+\paragraph{Pricing rule.} On the same 9 random problems (\cref{fig:pivots}, left), steepest edge
+needs fewer pivots than Dantzig's rule in all 9 cases, by a factor of 1.6--2.7 on average.
+Bland's rule needs more pivots in all 9 cases, by a factor of 6--9. Our steepest edge
+recomputes every norm with one FTRAN, so its running time is not representative of good
+implementations; the recursive update of~\cite{goldfarb1977practicable,forrest1992steepest}
+removes this cost.
+
+\paragraph{Worst cases.} The Klee--Minty cubes are $\text{Max}\sum_j2^{n-j}x_j$ subject to
+$2\sum_{j<i}2^{i-j}x_j+x_i\le5^i$ and $\x\ge\mathbf 0$ (\cref{fig:pivots}, right).
+\begin{itemize}
+  \item Dantzig's rule needs exactly $2^n-1$ pivots for every $n\le12$ (4095 pivots at
+        $n=12$)~\cite{klee1972good}.
+  \item Bland's rule needs $3,5,9,15,25,\dots,465$ pivots. These numbers satisfy
+        $a_n=a_{n-1}+a_{n-2}+1$, so $a_n=2F_{n+1}-1$, where $F_k$ are the Fibonacci numbers. This
+        is exponential growth with base $\varphi\approx1.618$, in line
+        with~\cite{avis1978notes}.
+  \item Steepest edge solves every cube in one pivot.
+\end{itemize}
+Each worst case therefore belongs to a particular rule. This supports the idea of learning
+pivot rules~\cite{suriyanarayana2022deepsimplex,liu2024learning,li2024optimal}, and it shows
+that a good classical rule is the baseline any learned rule must beat.
 
 \begin{figure}[t]
 \centering
@@ -556,50 +518,23 @@ LPs it needs $0.8m$ to $1.5m$ pivots, against up to $8.5m$ for our Phase~II (\cr
 \begin{minipage}[t]{0.495\linewidth}\centering
 \includegraphics[width=\linewidth]{figures/fig_klee_minty.pdf}
 \end{minipage}
-\caption{\textbf{The pricing rule decides the number of pivots.} Left: pivots per rule on
-random LPs (mean of 3 seeds, log scale). Right: Klee--Minty cubes. The Dantzig curve lies
-exactly on $2^n-1$, Bland's rule follows $2F_{n+1}-1$, and steepest edge needs one pivot.}
+\caption{\textbf{The pricing rule decides the number of pivots.} Left: pivots per rule on random
+LPs (mean of 3 seeds, log scale). Right: Klee--Minty cubes. Dantzig's rule lies exactly on
+$2^n-1$, Bland's rule follows $2F_{n+1}-1$, and steepest edge needs one pivot.}
 \label{fig:pivots}
 \end{figure}
 
-\paragraph{Steepest edge always needs fewer pivots, Bland's rule always more.} On the same 9
-random problems (\cref{fig:pivots}, left), steepest edge needs fewer pivots than Dantzig's rule
-in all 9 cases, by a factor of 1.6--2.7 on average. Bland's rule needs more pivots in all 9
-cases, by a factor of 6--9. Our steepest edge recomputes every norm with one FTRAN, so its
-running time does not represent good implementations; the recursive update of
-\cite{goldfarb1977practicable,forrest1992steepest} removes this cost.
-
-\paragraph{Klee--Minty cubes.} The cubes are $\text{Max}\sum_j2^{n-j}x_j$ subject to
-$2\sum_{j<i}2^{i-j}x_j+x_i\le5^i$ and $\x\ge\mathbf 0$.
-\begin{itemize}
-  \item Dantzig's rule needs exactly $2^n-1$ pivots for every $n\le12$, i.e.\ 4095 pivots at
-        $n=12$~\cite{klee1972good}.
-  \item Bland's rule needs $3,5,9,15,25,\dots,465$ pivots. These numbers satisfy
-        $a_n=a_{n-1}+a_{n-2}+1$, which gives $a_n=2F_{n+1}-1$, where $F_k$ are the Fibonacci
-        numbers. This is exponential growth with base $\varphi\approx1.618$, in line with
-        \cite{avis1978notes}.
-  \item Steepest edge solves every cube in one pivot (\cref{fig:pivots}, right).
-\end{itemize}
-So each worst case belongs to a particular rule. This supports the idea of learning pivot
-rules~\cite{suriyanarayana2022deepsimplex,liu2024learning,li2024optimal}. It also shows that a
-good classical rule is the baseline that any learned rule has to beat.
-
-\paragraph{Re-inversion makes the solver both faster and more accurate.} We solved one general
-LP with $m=120$ (\EfiveIt\ pivots) for different re-inversion periods
-(\cref{fig:refactor}).
-\begin{itemize}
-  \item PFI takes \EfivePFIone\,s when it re-inverts at every pivot, and \EfivePFIbest\,s at
-        its best period.
-  \item LU with eta updates takes \EfiveLUbest\,s at its best period, and \EfiveLUnever\,s
-        without re-inversion.
-  \item Without re-inversion, the largest violation of the constraints at the final solution
-        grows from \EfiveResLUfifty\ to \EfiveResLUnever.
-\end{itemize}
-Periodic refactorization is therefore both faster and more accurate.
+\paragraph{Re-inversion.} We solved one general LP with $m=120$ (\EfiveIt\ pivots) for different
+re-inversion periods (\cref{fig:refactor}). Re-inverting too often is expensive: PFI takes
+\EfivePFIone\,s when it re-inverts at every pivot, but \EfivePFIbest\,s at its best period.
+Re-inverting too rarely is expensive too: LU with eta updates takes \EfiveLUbest\,s at its best
+period and \EfiveLUnever\,s without re-inversion. Without re-inversion, the largest constraint
+violation at the final solution also grows from \EfiveResLUfifty\ to \EfiveResLUnever. Periodic
+refactorization therefore makes the solver both faster and more accurate.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_refactor.pdf}
+\includegraphics[width=0.95\linewidth]{figures/fig_refactor.pdf}
 \caption{\textbf{Effect of the re-inversion period} $k$ on a general LP ($m=120$, $n=240$):
 (a) running time, (b) largest violation of the original constraints.}
 \label{fig:refactor}
@@ -607,93 +542,69 @@ Periodic refactorization is therefore both faster and more accurate.
 
 \subsection{What do vertex solutions give in machine-learning problems?}\label{sec:ml}
 
-\paragraph{Minibatch optimal transport.} Flow-matching models make their learned flows
-straighter by pairing noise samples with data samples inside each minibatch. The pairing is
-the solution of the Kantorovich transport
-LP~\cite{kantorovich1942translocation,lipman2023flow,tong2024improving,pooladian2023multisample}.
-With equal weights, the vertices of this LP are permutation
-matrices~\cite{birkhoff1946tres}, so a simplex method returns a one-to-one pairing. Entropic
-solvers, in contrast, return a blurred coupling~\cite{cuturi2013sinkhorn}.
-\begin{itemize}
-  \item For $\MBn$ Gaussian samples and $\MBn$ samples from a mixture, our solver returns an
-        exact permutation (\cref{fig:ot}).
-  \item Its mean squared cost $\MBcost$ equals that of the Hungarian
-        algorithm~\cite{kuhn1955hungarian}, against $\MBind$ for random pairing.
-  \item \MBdeg\ of the \MBit\ pivots are degenerate. This is why transport codes use the
-        specialised network simplex method~\cite{bonneel2011displacement,flamary2021pot}.
-  \item Each transport LP also has one redundant row (total supply equals total demand),
-        which Phase~I removes automatically (\cref{app:ml}).
-\end{itemize}
-
-\paragraph{Markov decision processes.} For a $4\times4$ grid world with random slips, we solve
-the LP formulation~\cite{manne1960linear,puterman1994markov}, in which the values $V$ are free
-variables.
-\begin{itemize}
-  \item The resulting $V^\star$ matches value iteration to within \MDPerr.
-  \item The duals are occupancy measures, and they sum to \MDPmass, which equals
-        $1/(1-\gamma)$ as theory predicts~\cite{nachum2020reinforcement}.
-  \item The policy read from the duals is optimal in every state.
-\end{itemize}
-
-\paragraph{Basis pursuit.} We solve basis pursuit~\cite{chen1998atomic,donoho2006compressed}
-with a random $\Phi\in\R^{30\times80}$. The vertex solution recovers a 5-sparse signal exactly
-(error \BPerr), with \BPnnz\ non-zeros. The minimum-$\ell_2$ solution, in contrast, has \BPnnzl\
-non-zeros.
-
-In all three problems, the useful object --- a pairing, a policy or a sparse signal --- is a
-vertex or the dual of a vertex (\cref{app:ml}).
+\paragraph{Minibatch optimal transport.} Flow-matching models make their flows straighter by
+pairing noise samples with data samples inside each minibatch. The pairing solves the
+Kantorovich transport LP~\cite{kantorovich1942translocation,lipman2023flow,tong2024improving,pooladian2023multisample}.
+With equal weights, the vertices of this LP are permutation matrices~\cite{birkhoff1946tres},
+so a simplex method returns a one-to-one pairing; entropic solvers return a blurred coupling
+instead~\cite{cuturi2013sinkhorn}. For $\MBn$ Gaussian samples and $\MBn$ samples from a mixture,
+our solver returns an exact permutation (\cref{fig:ot}). Its mean squared cost $\MBcost$ equals
+that of the Hungarian algorithm~\cite{kuhn1955hungarian}, against $\MBind$ for a random pairing.
+\MBdeg\ of the \MBit\ pivots are degenerate, which is why transport codes use the specialised
+network simplex method~\cite{bonneel2011displacement,flamary2021pot}. Each transport LP also has
+one redundant row (total supply equals total demand), which Phase~I removes automatically.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{figures/fig_ot.pdf}
+\includegraphics[width=0.85\linewidth]{figures/fig_ot.pdf}
 \caption{\textbf{Minibatch pairings for flow matching.} Left: random pairing. Right: the pairing
-returned by the revised simplex method. It is a vertex of the Birkhoff polytope (a permutation),
-with shorter displacements that do not cross.}
+returned by the revised simplex method, a permutation with shorter displacements that do not
+cross.}
 \label{fig:ot}
 \end{figure}
+
+\paragraph{Markov decision processes.} For a $4\times4$ grid world with random slips, we solve
+the LP formulation~\cite{manne1960linear,puterman1994markov}, in which the values $V$ are free
+variables. The resulting $V^\star$ matches value iteration to within \MDPerr. The duals are
+occupancy measures; they sum to \MDPmass, which equals $1/(1-\gamma)$ as theory
+predicts~\cite{nachum2020reinforcement}, and the policy read from them is optimal in every
+state.
+
+\paragraph{Basis pursuit.} We solve basis pursuit~\cite{chen1998atomic,donoho2006compressed}
+with a random $\Phi\in\R^{30\times80}$. The vertex solution recovers a 5-sparse signal exactly
+(error \BPerr) with \BPnnz\ non-zeros, while the minimum-$\ell_2$ solution has \BPnnzl\
+non-zeros.
+
+In all three problems, the useful object (a pairing, a policy or a sparse signal) is a vertex
+or the dual of a vertex. Details and figures are in \cref{app:ml}.
 
 %===================================================================== 5
 \section{Conclusion}\label{sec:conclusion}
 
-The basis kept by the revised simplex method contains a proof of every LP outcome:
+The basis kept by the revised simplex method contains a proof of every LP outcome: optimal
+duals, Farkas vectors, unbounded rays, other optimal vertices, optimal rays, redundant rows
+and cycles. Each costs at most one extra FTRAN or BTRAN per candidate column, and a separate
+check confirms all of them at 1--4\% of the solve time. The experiments separate three effects:
 \begin{itemize}
-  \item optimal duals, Farkas vectors and unbounded rays;
-  \item other optimal vertices and optimal rays;
-  \item redundant rows and cycles.
-\end{itemize}
-Each of these costs at most one extra FTRAN or BTRAN per candidate column, and a separate check confirms all of
-them at 1--4\% of the solve time. Our experiments separate three effects:
-\begin{itemize}
-  \item \textbf{Correctness.} Every status agrees with HiGHS, and the only dual disagreement lies
-        in $\ker A\T$, as \cref{thm:duals} requires.
+  \item \textbf{Correctness.} Every status agrees with HiGHS, and the only dual disagreement
+        lies in $\ker A\T$, as \cref{thm:duals} requires.
   \item \textbf{Organization.} With the pivot sequence fixed, the revised method beats the
         tableau once problems are sparse or large.
-  \item \textbf{Pivoting and stability.} The pricing rule, not the arithmetic, decides the
-        number of pivots, and periodic re-inversion is both faster and more accurate.
+  \item \textbf{Pivoting and stability.} The pricing rule decides the number of pivots, and
+        periodic re-inversion is both faster and more accurate.
 \end{itemize}
 
-\paragraph{Limitations.} Our implementation is not competitive with HiGHS on large or hard
-problems, because it lacks several standard components:
-\begin{itemize}
-  \item sparse LU factors and Forrest--Tomlin updates (it uses dense LU);
-  \item a dual simplex method (it uses primal pricing only);
-  \item bounded variables, presolve and scaling;
-  \item a Harris ratio test.
-\end{itemize}
-The other limitations are:
-\begin{itemize}
-  \item Steepest-edge times use exact norms.
-  \item Our test for other optimal solutions is sufficient but not complete when the optimum is
-        degenerate.
-  \item \Cref{thm:duals} does not cover degenerate optima.
-  \item The random problem families are synthetic, so results on Netlib or MIPLIB relaxations
-        may differ.
-  \item All timings come from one Python environment.
-\end{itemize}
+\paragraph{Limitations.} The implementation is not competitive with HiGHS on large or hard
+problems. It uses dense LU factors and primal pricing only, and it has no bounded variables,
+presolve, scaling, Harris ratio test or Forrest--Tomlin updates. Steepest-edge times use exact
+norms. Our test for other optimal solutions is sufficient but not complete at degenerate
+optima, and \cref{thm:duals} does not cover degenerate optima either. The random problem
+families are synthetic, so results on Netlib or MIPLIB relaxations may differ, and all timings
+come from one Python environment.
 
-\paragraph{Outlook.} The certificate method itself does not depend on these choices. It
-needs only FTRAN and BTRAN with the final basis, so production dual simplex codes could
-expose it at almost no cost. It provides exactly the objects --- bases, duals and rays --- that
+\paragraph{Outlook.} The certificate method itself does not depend on these choices. It needs
+only FTRAN and BTRAN with the final basis, so production dual simplex codes could expose it at
+almost no cost. It also provides exactly the objects (bases, duals and rays) that
 differentiable optimization~\cite{amos2017optnet,berthet2020learning,elmachtoub2022smart},
 learned pivoting and LP-based machine learning use.
 
@@ -713,14 +624,13 @@ applicable. The study involves no human participants, animals or personal data.
 every number, table and figure in this paper are available at \url{\repourl}. All data are
 synthetic and are generated with fixed random seeds.
 
-\paragraph{Author contributions.} M.A.E.\ designed the study, wrote and tested the software,
-ran the experiments and wrote the manuscript.
+\paragraph{Author contributions.} M.A.E.\ designed the study, wrote and tested the software, ran
+the experiments and wrote the manuscript.
 
-\paragraph{Use of AI-assisted tools.} The author used Claude (Anthropic), a large language
-model, to help draft parts of the text, the code and the experiment scripts. The author
-reviewed, checked and edited all of this content. All reported numbers are produced by the
-published code and are checked by its test suite. The author takes full responsibility for
-the manuscript.
+\paragraph{Use of AI-assisted tools.} The author used Claude (Anthropic), a large language model,
+to help draft parts of the text, the code and the experiment scripts. The author reviewed,
+checked and edited all of this content. All reported numbers are produced by the published code
+and checked by its test suite. The author takes full responsibility for the manuscript.
 
 {\small
 \bibliographystyle{unsrtnat}
@@ -844,8 +754,10 @@ runs). The environment is Python~3.13, NumPy~2.5.3, SciPy~1.18.1 and HiGHS throu
 \end{itemize}
 The script \code{run\_all.py} regenerates every number, table and figure.
 
-\section{Problem catalogue}\label{app:catalogue}
-\Cref{tab:catalogue} lists the problems, all with $\x\ge\mathbf 0$ unless stated otherwise.
+\section{Test problems and full results}\label{app:catalogue}
+\Cref{tab:catalogue} lists the 13 catalogue problems; all variables are non-negative unless
+stated otherwise. \Cref{tab:scipy} compares our solver with the three HiGHS methods on these
+problems (status, errors, pivots and time).
 
 \begin{table}[H]
 \caption{\textbf{The 13 catalogue problems.}}\label{tab:catalogue}
@@ -871,25 +783,16 @@ S8 & Min $-x_1+x_2$; $x_1-x_2\le2$ \\
 \end{tabularx}
 \end{table}
 
-\section{Full catalogue results}\label{app:results}
-\Cref{tab:summary} gives the solver's output for every catalogue problem, and
-\cref{tab:scipy} the comparison with all three HiGHS methods.
-
-\input{generated/summary_examples.tex}
+\phantomsection\label{app:results}
 \input{generated/compare_scipy.tex}
 
 \section{Iteration logs}\label{app:logs}
 \Cref{tab:R1p2} covers a regular problem, \cref{tab:T1p1,tab:T1p2} both phases of a two-phase
 problem, \cref{tab:S2cycle} Beale's cycle, and \cref{tab:S6p1} a Phase~I that ends with a
-redundant row. Row $k$ shows:
-\begin{itemize}
-  \item the basis $\B$, the basic values $\x_B$ and the multipliers $\lam\T$;
-  \item the relative costs of the non-basic columns;
-  \item the entering and leaving variables and the step $\theta^\star$, with $^\dagger$ marking
-        a degenerate pivot;
-  \item the objective before the pivot.
-\end{itemize}
-Maximization problems are shown as Min $f=-z$.
+redundant row. Row $k$ of each table shows the basis $\B$, the basic values $\x_B$, the
+multipliers $\lam\T$, the relative costs of the non-basic columns, the entering and leaving
+variables, the step $\theta^\star$ ($^\dagger$ marks a degenerate pivot) and the objective
+before the pivot. Maximization problems are shown as Min $f=-z$.
 
 \input{generated/iter_R1_p2.tex}
 \input{generated/iter_T1_p1.tex}
@@ -897,7 +800,7 @@ Maximization problems are shown as Min $f=-z$.
 \input{generated/iter_S2_cycle.tex}
 \input{generated/iter_S6_p1.tex}
 
-\section{Additional design results}\label{app:extra}
+\section{Additional experimental results}\label{app:extra}
 \Cref{tab:general} reports the general two-phase LPs, \cref{tab:wide} dense wide LPs and
 \cref{tab:km} the Klee--Minty pivot counts. On dense wide LPs with $m=50$, the ratio of time
 per pivot between RSM and the tableau falls from $3.7$ to $1.6$ as $n$ grows from 100 to 3200.
@@ -916,7 +819,7 @@ With dense $A$, however, both remain $\Theta(mn)$ per pivot.
 \centering\small\input{generated/tab_km.tex}
 \end{table}
 
-\section{Machine-learning LPs}\label{app:ml}
+\section{Details of the machine-learning LPs}\label{app:ml}
 
 \paragraph{Transport.} The Kantorovich LP $\min\{\langle C,P\rangle:P\mathbf1=\mathbf a,
 P\T\mathbf1=\mathbf b,P\ge0\}$ has $n_a+n_b$ rows, one of them redundant. For an $8\times6$
