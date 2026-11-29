@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Example S4, Phase II ($\text{Min } f$).}\label{tab:S4p2}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{r l l l l c c c r}
+\toprule
+$k$ & $\mathcal{B}$ & $\mathbf{x}_B$ & $\boldsymbol{\lambda}^{T}$ & $r_j$ ($j$ non-basic) & in & out & $\theta$ & $f$ \\
+\midrule
+0 & $\{x_{3},x_{4}\}$ & $(10,\, 40)$ & $(0,\, 0)$ & $r_{1}{=}-2,\ r_{2}{=}-1$ & $x_{1}$ & $x_{3}$ & $10$ & $0$ \\
+1 & $\{x_{1},x_{4}\}$ & $(10,\, 20)$ & $(-2,\, 0)$ & $r_{2}{=}-3,\ r_{3}{=}2$ & $x_{2}$ & $x_{4}$ & $10$ & $-20$ \\
+2 & $\{x_{1},x_{2}\}$ & $(20,\, 10)$ & $(1,\, -\tfrac{3}{2})$ & $r_{3}{=}-1,\ r_{4}{=}\tfrac{3}{2}$ & $x_{3}$ & \textsc{unb} & $\infty$ & $-50$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

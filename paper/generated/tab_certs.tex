@@ -1,0 +1,9 @@
+\begin{tabular}{l l r c l c c c r}
+\toprule
+Family & Outcome & \# & $=$HiGHS & Certificate & max violation & value / gap & rel.\ err.\ $z^*$ & check time \\
+\midrule
+feasible & optimal & 50 & 50/50 & $\mathbf x^*$, $\boldsymbol\lambda$ & 7e-14 & 4e-14 & 3e-14 & 1.1\% \\
+infeasible & infeasible & 50 & 50/50 & Farkas $\boldsymbol\lambda$ & 2e-14 & $\min\bb\T\boldsymbol\lambda=1.66$ & -- & 3.6\% \\
+indefinite & unbounded & 50 & 50/50 & ray $\boldsymbol\delta$ & 1e-11 & $\max\cc\T\boldsymbol\delta=-2.19$ & -- & 1.6\% \\
+\bottomrule
+\end{tabular}

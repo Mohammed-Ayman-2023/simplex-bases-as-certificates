@@ -1,0 +1,346 @@
+{
+ "R1": {
+  "status": "optimal",
+  "x": [
+   2.0,
+   6.0
+  ],
+  "objective": 36.0,
+  "it1": 0,
+  "it2": 2,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   -0.0,
+   1.5,
+   1.0
+  ],
+  "ray": null,
+  "w_star": null,
+  "message": ""
+ },
+ "R2": {
+  "status": "optimal",
+  "x": [
+   2.0,
+   0.0,
+   1.0
+  ],
+  "objective": 13.0,
+  "it1": 0,
+  "it2": 2,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   1.0,
+   -0.0,
+   1.0
+  ],
+  "ray": null,
+  "w_star": null,
+  "message": ""
+ },
+ "T1": {
+  "status": "optimal",
+  "x": [
+   0.40000000000000013,
+   1.7999999999999998
+  ],
+  "objective": 3.4000000000000004,
+  "it1": 2,
+  "it2": 1,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   1.4000000000000001,
+   0.0,
+   -0.19999999999999996
+  ],
+  "ray": null,
+  "w_star": 0.0,
+  "message": ""
+ },
+ "T2": {
+  "status": "optimal",
+  "x": [
+   5.0,
+   5.0
+  ],
+  "objective": 25.0,
+  "it1": 2,
+  "it2": 0,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   0.0,
+   0.5000000000000001,
+   1.4999999999999998
+  ],
+  "ray": null,
+  "w_star": 0.0,
+  "message": ""
+ },
+ "T3": {
+  "status": "optimal",
+  "x": [
+   -0.5,
+   1.5
+  ],
+  "objective": 2.5,
+  "it1": 2,
+  "it2": 0,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   -0.5,
+   1.5
+  ],
+  "ray": null,
+  "w_star": 0.0,
+  "message": ""
+ },
+ "S1": {
+  "status": "optimal",
+  "x": [
+   0.0,
+   2.0
+  ],
+  "objective": 18.0,
+  "it1": 0,
+  "it2": 2,
+  "degenerate_pivots": 1,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   1.5,
+   1.5
+  ],
+  "ray": null,
+  "w_star": null,
+  "message": ""
+ },
+ "S2": {
+  "status": "optimal",
+  "x": [
+   0.04000000000000013,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "objective": -0.0500000000000001,
+  "it1": 0,
+  "it2": 12,
+  "degenerate_pivots": 10,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   -4.440892098500626e-16,
+   -1.5000000000000007,
+   -0.0500000000000001
+  ],
+  "ray": null,
+  "w_star": null,
+  "message": ""
+ },
+ "S3": {
+  "status": "optimal",
+  "x": [
+   0.0,
+   2.5
+  ],
+  "objective": 10.0,
+  "it1": 0,
+  "it2": 1,
+  "degenerate_pivots": 0,
+  "alt": true,
+  "alt_x": [
+   3.0,
+   1.0
+  ],
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   2.0,
+   -0.0
+  ],
+  "ray": null,
+  "w_star": null,
+  "message": ""
+ },
+ "S4": {
+  "status": "unbounded",
+  "x": [
+   20.0,
+   10.0
+  ],
+  "objective": null,
+  "it1": 0,
+  "it2": 2,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": null,
+  "ray": [
+   -0.0,
+   1.0
+  ],
+  "w_star": null,
+  "message": "objective unbounded along the ray x + t*d, t >= 0"
+ },
+ "S5": {
+  "status": "infeasible",
+  "x": null,
+  "objective": null,
+  "it1": 1,
+  "it2": 0,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": null,
+  "ray": null,
+  "w_star": 4.0,
+  "message": "Phase I optimum w* = 4 > 0"
+ },
+ "S6": {
+  "status": "optimal",
+  "x": [
+   3.0,
+   1.0,
+   0.0
+  ],
+  "objective": 5.0,
+  "it1": 2,
+  "it2": 1,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [
+   2
+  ],
+  "shadow": [
+   1.5,
+   -0.5000000000000001,
+   0.0
+  ],
+  "ray": null,
+  "w_star": 0.0,
+  "message": ""
+ },
+ "S7": {
+  "status": "optimal",
+  "x": [
+   3.0,
+   1.0
+  ],
+  "objective": 9.0,
+  "it1": 2,
+  "it2": 0,
+  "degenerate_pivots": 0,
+  "alt": false,
+  "alt_x": null,
+  "optimal_ray": null,
+  "redundant": [],
+  "shadow": [
+   1.5,
+   0.5
+  ],
+  "ray": null,
+  "w_star": 0.0,
+  "message": ""
+ },
+ "S8": {
+  "status": "optimal",
+  "x": [
+   2.0,
+   0.0
+  ],
+  "objective": -2.0,
+  "it1": 0,
+  "it2": 1,
+  "degenerate_pivots": 0,
+  "alt": true,
+  "alt_x": null,
+  "optimal_ray": [
+   1.0,
+   1.0
+  ],
+  "redundant": [],
+  "shadow": [
+   -1.0
+  ],
+  "ray": null,
+  "w_star": null,
+  "message": ""
+ },
+ "S2_cycle": {
+  "status": "cycling",
+  "it": 6,
+  "cycle": [
+   [
+    4,
+    5,
+    6
+   ],
+   [
+    0,
+    5,
+    6
+   ],
+   [
+    0,
+    1,
+    6
+   ],
+   [
+    1,
+    2,
+    6
+   ],
+   [
+    2,
+    3,
+    6
+   ],
+   [
+    3,
+    4,
+    6
+   ]
+  ]
+ },
+ "S2_bland": {
+  "status": "optimal",
+  "it": 6,
+  "x": [
+   0.04000000000000005,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "objective": -0.05000000000000004
+ }
+}

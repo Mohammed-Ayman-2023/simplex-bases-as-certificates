@@ -1,0 +1,21 @@
+\begin{tabular}{@{}l l l r l c c c c c@{}}
+\toprule
+ & & & & & check & \multicolumn{4}{c}{agreement with HiGHS} \\
+\cmidrule(l){7-10}
+ID & Case & Status & $z^*$ & Certificate returned & viol. & status & $|\Delta z^*|$ & $\|\Delta\mathbf x^*\|_\infty$ & $\|\Delta\mathbf y^*\|_\infty$ \\
+\midrule
+R1 & regular & optimal & $36$ & $\mathbf x^*,\boldsymbol\lambda$ & 0 & \checkmark & 0 & 0 & 0 \\
+R2 & regular & optimal & $13$ & $\mathbf x^*,\boldsymbol\lambda$ & 0 & \checkmark & 0 & 7e-16 & 7e-16 \\
+T1 & two-phase & optimal & $\tfrac{17}{5}$ & $\mathbf x^*,\boldsymbol\lambda$ & 2e-16 & \checkmark & 0 & 2e-16 & 2e-16 \\
+T2 & two-phase & optimal & $25$ & $\mathbf x^*,\boldsymbol\lambda$ & 0 & \checkmark & 0 & 0 & 0 \\
+T3 & free var., $b_i<0$ & optimal & $\tfrac{5}{2}$ & $\mathbf x^*,\boldsymbol\lambda$ & 0 & \checkmark & 0 & 0 & 0 \\
+S1 & degenerate & optimal & $18$ & $\mathbf x^*,\boldsymbol\lambda$ & 0 & \checkmark & 0 & 0 & 0 \\
+S2 & cycling & optimal & $-\tfrac{1}{20}$ & $\mathbf x^*,\boldsymbol\lambda$; cycle at pivot 6 & 7e-17 & \checkmark & 1e-16 & 1e-16 & 7e-16 \\
+S3 & alt.\ optima & optimal & $10$ & $\mathbf x^*,\boldsymbol\lambda$; vertex $(3,\, 1)$ & 0 & \checkmark & 0 & 0 & 0 \\
+S4 & unbounded & unbounded & $+\infty$ & ray $(0,\, 1)$, $\cc\T\boldsymbol\delta=-1$ & 0 & \checkmark & -- & -- & -- \\
+S5 & infeasible & infeasible & -- & Farkas $\boldsymbol\lambda$, $\bb\T\boldsymbol\lambda=4$ & 0 & \checkmark & -- & -- & -- \\
+S6 & redundant row & optimal & $5$ & $\mathbf x^*,\boldsymbol\lambda$; row 3 removed & 0 & \checkmark & 0 & 0 & 1.5$^\ddagger$ \\
+S7 & unbdd.\ region & optimal & $9$ & $\mathbf x^*,\boldsymbol\lambda$ & 0 & \checkmark & 0 & 4e-16 & 2e-16 \\
+S8 & optimal ray & optimal & $-2$ & $\mathbf x^*,\boldsymbol\lambda$; ray $(1,\, 1)$ & 0 & \checkmark & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}

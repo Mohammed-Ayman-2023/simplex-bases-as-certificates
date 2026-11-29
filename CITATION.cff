@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Simplex Bases as Certificates for Every Linear-Programming Outcome"
+type: software
+authors:
+  - family-names: "Elboghdadi"
+    given-names: "Mohammed Ayman"
+    affiliation: "Brownian Labs; Zewail City of Science and Technology"
+repository-code: "https://github.com/Mohammed-Ayman-2023/simplex-bases-as-certificates"
+license: MIT
+version: "1.0.0"
+date-released: "2026-11-29"
+keywords:
+  - linear programming
+  - revised simplex method
+  - certificates
+  - Farkas lemma

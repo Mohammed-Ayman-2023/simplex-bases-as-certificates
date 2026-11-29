@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Example R2, Phase II ($\text{Min } f$).}\label{tab:R2p2}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{r l l l l c c c r}
+\toprule
+$k$ & $\mathcal{B}$ & $\mathbf{x}_B$ & $\boldsymbol{\lambda}^{T}$ & $r_j$ ($j$ non-basic) & in & out & $\theta$ & $f$ \\
+\midrule
+0 & $\{x_{4},x_{5},x_{6}\}$ & $(5,\, 11,\, 8)$ & $(0,\, 0,\, 0)$ & $r_{1}{=}-5,\ r_{2}{=}-4,\ r_{3}{=}-3$ & $x_{1}$ & $x_{4}$ & $\tfrac{5}{2}$ & $0$ \\
+1 & $\{x_{1},x_{5},x_{6}\}$ & $(\tfrac{5}{2},\, 1,\, \tfrac{1}{2})$ & $(-\tfrac{5}{2},\, 0,\, 0)$ & $r_{2}{=}\tfrac{7}{2},\ r_{3}{=}-\tfrac{1}{2},\ r_{4}{=}\tfrac{5}{2}$ & $x_{3}$ & $x_{6}$ & $1$ & $-\tfrac{25}{2}$ \\
+2 & $\{x_{1},x_{5},x_{3}\}$ & $(2,\, 1,\, 1)$ & $(-1,\, 0,\, -1)$ & $r_{2}{=}3,\ r_{4}{=}1,\ r_{6}{=}1$ & \textsc{opt} & -- & -- & $-13$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

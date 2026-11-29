@@ -1,0 +1,53 @@
+{
+ "A1": {
+  "hist": {
+   "cost": 3.1630665714877004,
+   "cost_highs": 3.163066571487701,
+   "nnz": 13,
+   "bound": 13,
+   "redundant": [
+    13
+   ],
+   "it1": 32,
+   "it2": 11,
+   "degenerate": 0,
+   "marg_err": 1.942890293094024e-16
+  },
+  "minibatch": {
+   "n": 24,
+   "cost_rsm": 8.381428624583439,
+   "cost_hungarian": 8.381428624583437,
+   "cost_independent": 19.977174690106697,
+   "is_permutation": true,
+   "basic_vars": 47,
+   "positive_vars": 24,
+   "degenerate_pivots": 361,
+   "iterations": 394
+  }
+ },
+ "A2": {
+  "states": 16,
+  "actions": 4,
+  "gamma": 0.9,
+  "rows": 64,
+  "it1": 18,
+  "it2": 1,
+  "v_err": 9.139355938714289e-13,
+  "policy_optimal": true,
+  "tie_states": 6,
+  "dual_mass": 10.000000000000007,
+  "dual_min": -5.551115123125783e-17
+ },
+ "A3": {
+  "m": 30,
+  "n": 80,
+  "k": 5,
+  "err": 1.3322676295501878e-15,
+  "nnz": 5,
+  "nnz_l2": 80,
+  "it1": 93,
+  "it2": 155,
+  "l1": 7.0917957534762435,
+  "l1_true": 7.091795753476244
+ }
+}

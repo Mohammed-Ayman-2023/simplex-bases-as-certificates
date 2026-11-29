@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Example T1, Phase I ($\text{Min } w$, artificial variables marked $^{a}$).}\label{tab:T1p1}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{r l l l l c c c r}
+\toprule
+$k$ & $\mathcal{B}$ & $\mathbf{x}_B$ & $\boldsymbol{\lambda}^{T}$ & $r_j$ ($j$ non-basic) & in & out & $\theta$ & $w$ \\
+\midrule
+0 & $\{x_{5}^{a},x_{6}^{a},x_{4}\}$ & $(3,\, 6,\, 4)$ & $(1,\, 1,\, 0)$ & $r_{1}{=}-7,\ r_{2}{=}-4,\ r_{3}{=}1$ & $x_{1}$ & $x_{5}^{a}$ & $1$ & $9$ \\
+1 & $\{x_{1},x_{6}^{a},x_{4}\}$ & $(1,\, 2,\, 3)$ & $(-\tfrac{4}{3},\, 1,\, 0)$ & $r_{2}{=}-\tfrac{5}{3},\ r_{3}{=}1,\ r_{5}{=}\tfrac{7}{3}$ & $x_{2}$ & $x_{6}^{a}$ & $\tfrac{6}{5}$ & $2$ \\
+2 & $\{x_{1},x_{2},x_{4}\}$ & $(\tfrac{3}{5},\, \tfrac{6}{5},\, 1)$ & $(0,\, 0,\, 0)$ & $r_{3}{=}0,\ r_{5}{=}1,\ r_{6}{=}1$ & \textsc{opt} & -- & -- & $0$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

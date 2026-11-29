@@ -1,0 +1,381 @@
+% ---------------------------------------------------------------- textbooks
+@book{luenberger2021linear,
+  author = {Luenberger, David G. and Ye, Yinyu},
+  title = {Linear and Nonlinear Programming},
+  edition = {5th},
+  series = {International Series in Operations Research \& Management Science},
+  volume = {228},
+  publisher = {Springer},
+  year = {2021}}
+@book{bertsimas1997introduction,
+  author = {Bertsimas, Dimitris and Tsitsiklis, John N.},
+  title = {Introduction to Linear Optimization},
+  publisher = {Athena Scientific}, year = {1997}}
+@book{chvatal1983linear,
+  author = {Chv{\'a}tal, Va{\v{s}}ek},
+  title = {Linear Programming}, publisher = {W. H. Freeman}, year = {1983}}
+@book{nocedal2006numerical,
+  author = {Nocedal, Jorge and Wright, Stephen J.},
+  title = {Numerical Optimization}, edition = {2nd},
+  publisher = {Springer}, year = {2006}}
+@book{dantzig1963linear,
+  author = {Dantzig, George B.},
+  title = {Linear Programming and Extensions},
+  publisher = {Princeton University Press}, year = {1963}}
+@book{taha2017operations,
+  author = {Taha, Hamdy A.},
+  title = {Operations Research: An Introduction}, edition = {10th},
+  publisher = {Pearson}, year = {2017}}
+@book{winston2004operations,
+  author = {Winston, Wayne L.},
+  title = {Operations Research: Applications and Algorithms}, edition = {4th},
+  publisher = {Brooks/Cole}, year = {2004}}
+@book{hillier2021introduction,
+  author = {Hillier, Frederick S. and Lieberman, Gerald J.},
+  title = {Introduction to Operations Research}, edition = {11th},
+  publisher = {McGraw-Hill}, year = {2021}}
+@book{maros2003computational,
+  author = {Maros, Istv{\'a}n},
+  title = {Computational Techniques of the Simplex Method},
+  publisher = {Kluwer Academic Publishers}, year = {2003}}
+@phdthesis{koberstein2005dual,
+  author = {Koberstein, Achim},
+  title = {The Dual Simplex Method, Techniques for a Fast and Stable Implementation},
+  school = {Universit{\"a}t Paderborn}, year = {2005}}
+@book{puterman1994markov,
+  author = {Puterman, Martin L.},
+  title = {Markov Decision Processes: Discrete Stochastic Dynamic Programming},
+  publisher = {Wiley}, year = {1994}}
+@book{altman1999constrained,
+  author = {Altman, Eitan},
+  title = {Constrained {M}arkov Decision Processes},
+  publisher = {Chapman \& Hall/CRC}, year = {1999}}
+
+% ---------------------------------------------------------------- simplex history & numerics
+@incollection{dantzig1951maximization,
+  author = {Dantzig, George B.},
+  title = {Maximization of a linear function of variables subject to linear inequalities},
+  booktitle = {Activity Analysis of Production and Allocation},
+  editor = {Koopmans, T. C.}, publisher = {Wiley}, pages = {339--347}, year = {1951}}
+@article{dantzig1954product,
+  author = {Dantzig, George B. and Orchard-Hays, William},
+  title = {The product form for the inverse in the simplex method},
+  journal = {Mathematical Tables and Other Aids to Computation},
+  volume = {8}, number = {46}, pages = {64--67}, year = {1954}}
+@article{dantzig1955generalized,
+  author = {Dantzig, George B. and Orden, Alex and Wolfe, Philip},
+  title = {The generalized simplex method for minimizing a linear form under linear inequality restraints},
+  journal = {Pacific Journal of Mathematics}, volume = {5}, number = {2},
+  pages = {183--195}, year = {1955}}
+@article{dantzig1960decomposition,
+  author = {Dantzig, George B. and Wolfe, Philip},
+  title = {Decomposition principle for linear programs},
+  journal = {Operations Research}, volume = {8}, number = {1}, pages = {101--111}, year = {1960}}
+@article{gilmore1961linear,
+  author = {Gilmore, Paul C. and Gomory, Ralph E.},
+  title = {A linear programming approach to the cutting-stock problem},
+  journal = {Operations Research}, volume = {9}, number = {6}, pages = {849--859}, year = {1961}}
+@article{markowitz1957elimination,
+  author = {Markowitz, Harry M.},
+  title = {The elimination form of the inverse and its application to linear programming},
+  journal = {Management Science}, volume = {3}, number = {3}, pages = {255--269}, year = {1957}}
+@article{bartels1969simplex,
+  author = {Bartels, Richard H. and Golub, Gene H.},
+  title = {The simplex method of linear programming using {LU} decomposition},
+  journal = {Communications of the ACM}, volume = {12}, number = {5},
+  pages = {266--268}, year = {1969}}
+@article{forrest1972updated,
+  author = {Forrest, John J. H. and Tomlin, John A.},
+  title = {Updated triangular factors of the basis to maintain sparsity in the product form simplex method},
+  journal = {Mathematical Programming}, volume = {2}, pages = {263--278}, year = {1972}}
+@article{harris1973pivot,
+  author = {Harris, Paula M. J.},
+  title = {Pivot selection methods of the {D}evex {LP} code},
+  journal = {Mathematical Programming}, volume = {5}, pages = {1--28}, year = {1973}}
+@article{goldfarb1977practicable,
+  author = {Goldfarb, Donald and Reid, John K.},
+  title = {A practicable steepest-edge simplex algorithm},
+  journal = {Mathematical Programming}, volume = {12}, pages = {361--371}, year = {1977}}
+@article{forrest1992steepest,
+  author = {Forrest, John J. and Goldfarb, Donald},
+  title = {Steepest-edge simplex algorithms for linear programming},
+  journal = {Mathematical Programming}, volume = {57}, pages = {341--374}, year = {1992}}
+@article{hall2005hyper,
+  author = {Hall, J. A. Julian and McKinnon, Ken I. M.},
+  title = {Hyper-sparsity in the revised simplex method and how to exploit it},
+  journal = {Computational Optimization and Applications}, volume = {32}, number = {3},
+  pages = {259--283}, year = {2005}}
+@article{huangfu2018parallelizing,
+  author = {Huangfu, Qi and Hall, J. A. Julian},
+  title = {Parallelizing the dual revised simplex method},
+  journal = {Mathematical Programming Computation}, volume = {10}, number = {1},
+  pages = {119--142}, year = {2018}}
+@article{bixby2002solving,
+  author = {Bixby, Robert E.},
+  title = {Solving real-world linear programs: A decade and more of progress},
+  journal = {Operations Research}, volume = {50}, number = {1}, pages = {3--15}, year = {2002}}
+@article{virtanen2020scipy,
+  author = {Virtanen, Pauli and others},
+  title = {{SciPy} 1.0: Fundamental algorithms for scientific computing in {P}ython},
+  journal = {Nature Methods}, volume = {17}, pages = {261--272}, year = {2020}}
+@article{dongarra2000top10,
+  author = {Dongarra, Jack and Sullivan, Francis},
+  title = {Guest editors' introduction: The top 10 algorithms},
+  journal = {Computing in Science \& Engineering}, volume = {2}, number = {1},
+  pages = {22--23}, year = {2000}}
+
+% ---------------------------------------------------------------- degeneracy & cycling
+@techreport{hoffman1953cycling,
+  author = {Hoffman, Alan J.},
+  title = {Cycling in the simplex algorithm},
+  institution = {National Bureau of Standards}, number = {2974}, year = {1953}}
+@article{beale1955cycling,
+  author = {Beale, E. M. L.},
+  title = {Cycling in the dual simplex algorithm},
+  journal = {Naval Research Logistics Quarterly}, volume = {2}, number = {4},
+  pages = {269--275}, year = {1955}}
+@article{charnes1952optimality,
+  author = {Charnes, Abraham},
+  title = {Optimality and degeneracy in linear programming},
+  journal = {Econometrica}, volume = {20}, number = {2}, pages = {160--170}, year = {1952}}
+@article{bland1977new,
+  author = {Bland, Robert G.},
+  title = {New finite pivoting rules for the simplex method},
+  journal = {Mathematics of Operations Research}, volume = {2}, number = {2},
+  pages = {103--107}, year = {1977}}
+@article{avis1978notes,
+  author = {Avis, David and Chv{\'a}tal, Va{\v{s}}ek},
+  title = {Notes on {B}land's pivoting rule},
+  journal = {Mathematical Programming Study}, volume = {8}, pages = {24--34}, year = {1978}}
+
+% ---------------------------------------------------------------- complexity
+@incollection{klee1972good,
+  author = {Klee, Victor and Minty, George J.},
+  title = {How good is the simplex algorithm?},
+  booktitle = {Inequalities {III}}, editor = {Shisha, O.},
+  publisher = {Academic Press}, pages = {159--175}, year = {1972}}
+@article{khachiyan1979polynomial,
+  author = {Khachiyan, Leonid G.},
+  title = {A polynomial algorithm in linear programming},
+  journal = {Soviet Mathematics Doklady}, volume = {20}, pages = {191--194}, year = {1979}}
+@article{karmarkar1984new,
+  author = {Karmarkar, Narendra},
+  title = {A new polynomial-time algorithm for linear programming},
+  journal = {Combinatorica}, volume = {4}, number = {4}, pages = {373--395}, year = {1984}}
+@article{smale1998mathematical,
+  author = {Smale, Steve},
+  title = {Mathematical problems for the next century},
+  journal = {The Mathematical Intelligencer}, volume = {20}, number = {2},
+  pages = {7--15}, year = {1998}}
+@article{santos2012counterexample,
+  author = {Santos, Francisco},
+  title = {A counterexample to the {H}irsch conjecture},
+  journal = {Annals of Mathematics}, volume = {176}, number = {1},
+  pages = {383--412}, year = {2012}}
+@article{spielman2004smoothed,
+  author = {Spielman, Daniel A. and Teng, Shang-Hua},
+  title = {Smoothed analysis of algorithms: Why the simplex algorithm usually takes polynomial time},
+  journal = {Journal of the ACM}, volume = {51}, number = {3}, pages = {385--463}, year = {2004}}
+@article{dadush2020friendly,
+  author = {Dadush, Daniel and Huiberts, Sophie},
+  title = {A friendly smoothed analysis of the simplex method},
+  journal = {SIAM Journal on Computing}, volume = {49}, number = {5},
+  pages = {STOC18-449--STOC18-499}, year = {2020}}
+@article{huiberts2025upper,
+  author = {Huiberts, Sophie and Lee, Yin Tat and Zhang, Xinzhi},
+  title = {Upper and lower bounds on the smoothed complexity of the simplex method},
+  journal = {TheoretiCS}, volume = {4}, note = {Article 23}, year = {2025}}
+@misc{bach2025optimal,
+  author = {Bach, Eleon and Huiberts, Sophie},
+  title = {Optimal smoothed analysis of the simplex method},
+  howpublished = {arXiv:2504.04197}, year = {2025}}
+@misc{bach2025beyond,
+  author = {Bach, Eleon and Black, Alexander E. and Huiberts, Sophie and Kafer, Sean},
+  title = {Beyond smoothed analysis: Analyzing the simplex method by the book},
+  howpublished = {arXiv:2510.21613}, year = {2025}}
+
+% ---------------------------------------------------------------- optimal transport & generative models
+@article{kantorovich1942translocation,
+  author = {Kantorovich, Leonid V.},
+  title = {On the translocation of masses},
+  journal = {Doklady Akademii Nauk SSSR}, volume = {37}, pages = {199--201}, year = {1942}}
+@article{birkhoff1946tres,
+  author = {Birkhoff, Garrett},
+  title = {Tres observaciones sobre el {\'a}lgebra lineal},
+  journal = {Universidad Nacional de Tucum{\'a}n Revista, Serie A}, volume = {5},
+  pages = {147--151}, year = {1946}}
+@article{kuhn1955hungarian,
+  author = {Kuhn, Harold W.},
+  title = {The {H}ungarian method for the assignment problem},
+  journal = {Naval Research Logistics Quarterly}, volume = {2}, number = {1--2},
+  pages = {83--97}, year = {1955}}
+@article{peyre2019computational,
+  author = {Peyr{\'e}, Gabriel and Cuturi, Marco},
+  title = {Computational optimal transport},
+  journal = {Foundations and Trends in Machine Learning}, volume = {11}, number = {5--6},
+  pages = {355--607}, year = {2019}}
+@inproceedings{cuturi2013sinkhorn,
+  author = {Cuturi, Marco},
+  title = {Sinkhorn distances: Lightspeed computation of optimal transport},
+  booktitle = {Advances in Neural Information Processing Systems 26}, year = {2013}}
+@article{bonneel2011displacement,
+  author = {Bonneel, Nicolas and van de Panne, Michiel and Paris, Sylvain and Heidrich, Wolfgang},
+  title = {Displacement interpolation using {L}agrangian mass transport},
+  journal = {ACM Transactions on Graphics}, volume = {30}, number = {6}, pages = {158}, year = {2011}}
+@article{flamary2021pot,
+  author = {Flamary, R{\'e}mi and others},
+  title = {{POT}: {P}ython {O}ptimal {T}ransport},
+  journal = {Journal of Machine Learning Research}, volume = {22}, number = {78},
+  pages = {1--8}, year = {2021}}
+@inproceedings{arjovsky2017wasserstein,
+  author = {Arjovsky, Martin and Chintala, Soumith and Bottou, L{\'e}on},
+  title = {{W}asserstein generative adversarial networks},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)}, year = {2017}}
+@inproceedings{lipman2023flow,
+  author = {Lipman, Yaron and Chen, Ricky T. Q. and Ben-Hamu, Heli and Nickel, Maximilian and Le, Matt},
+  title = {Flow matching for generative modeling},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2023}}
+@article{tong2024improving,
+  author = {Tong, Alexander and Malkin, Nikolay and Huguet, Guillaume and Zhang, Yanlei and Rector-Brooks, Jarrid and Fatras, Kilian and Wolf, Guy and Bengio, Yoshua},
+  title = {Improving and generalizing flow-based generative models with minibatch optimal transport},
+  journal = {Transactions on Machine Learning Research}, year = {2024}}
+@inproceedings{pooladian2023multisample,
+  author = {Pooladian, Aram-Alexandre and Ben-Hamu, Heli and Domingo-Enrich, Carles and Amos, Brandon and Lipman, Yaron and Chen, Ricky T. Q.},
+  title = {Multisample flow matching: Straightening flows with minibatch couplings},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)}, year = {2023}}
+
+% ---------------------------------------------------------------- RL
+@article{manne1960linear,
+  author = {Manne, Alan S.},
+  title = {Linear programming and sequential decisions},
+  journal = {Management Science}, volume = {6}, number = {3}, pages = {259--267}, year = {1960}}
+@article{defarias2003linear,
+  author = {de Farias, Daniela Pucci and Van Roy, Benjamin},
+  title = {The linear programming approach to approximate dynamic programming},
+  journal = {Operations Research}, volume = {51}, number = {6}, pages = {850--865}, year = {2003}}
+@misc{nachum2020reinforcement,
+  author = {Nachum, Ofir and Dai, Bo},
+  title = {Reinforcement learning via {F}enchel--{R}ockafellar duality},
+  howpublished = {arXiv:2001.01866}, year = {2020}}
+
+% ---------------------------------------------------------------- sparse learning
+@article{chen1998atomic,
+  author = {Chen, Scott Shaobing and Donoho, David L. and Saunders, Michael A.},
+  title = {Atomic decomposition by basis pursuit},
+  journal = {SIAM Journal on Scientific Computing}, volume = {20}, number = {1},
+  pages = {33--61}, year = {1998}}
+@article{candes2005decoding,
+  author = {Cand{\`e}s, Emmanuel J. and Tao, Terence},
+  title = {Decoding by linear programming},
+  journal = {IEEE Transactions on Information Theory}, volume = {51}, number = {12},
+  pages = {4203--4215}, year = {2005}}
+@article{donoho2006compressed,
+  author = {Donoho, David L.},
+  title = {Compressed sensing},
+  journal = {IEEE Transactions on Information Theory}, volume = {52}, number = {4},
+  pages = {1289--1306}, year = {2006}}
+@inproceedings{zhu2004one,
+  author = {Zhu, Ji and Rosset, Saharon and Hastie, Trevor and Tibshirani, Robert},
+  title = {1-norm support vector machines},
+  booktitle = {Advances in Neural Information Processing Systems 16}, year = {2004}}
+@article{demiriz2002linear,
+  author = {Demiriz, Ayhan and Bennett, Kristin P. and Shawe-Taylor, John},
+  title = {Linear programming boosting via column generation},
+  journal = {Machine Learning}, volume = {46}, pages = {225--254}, year = {2002}}
+
+% ---------------------------------------------------------------- inference & verification
+@article{wainwright2008graphical,
+  author = {Wainwright, Martin J. and Jordan, Michael I.},
+  title = {Graphical models, exponential families, and variational inference},
+  journal = {Foundations and Trends in Machine Learning}, volume = {1}, number = {1--2},
+  pages = {1--305}, year = {2008}}
+@article{feldman2005using,
+  author = {Feldman, Jon and Wainwright, Martin J. and Karger, David R.},
+  title = {Using linear programming to decode binary linear codes},
+  journal = {IEEE Transactions on Information Theory}, volume = {51}, number = {3},
+  pages = {954--972}, year = {2005}}
+@inproceedings{ehlers2017formal,
+  author = {Ehlers, R{\"u}diger},
+  title = {Formal verification of piece-wise linear feed-forward neural networks},
+  booktitle = {Automated Technology for Verification and Analysis (ATVA)},
+  series = {LNCS}, volume = {10482}, pages = {269--286}, year = {2017}}
+@inproceedings{wong2018provable,
+  author = {Wong, Eric and Kolter, J. Zico},
+  title = {Provable defenses against adversarial examples via the convex outer adversarial polytope},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)}, year = {2018}}
+@inproceedings{salman2019convex,
+  author = {Salman, Hadi and Yang, Greg and Zhang, Huan and Hsieh, Cho-Jui and Zhang, Pengchuan},
+  title = {A convex relaxation barrier to tight robustness verification of neural networks},
+  booktitle = {Advances in Neural Information Processing Systems 32}, year = {2019}}
+
+% ---------------------------------------------------------------- differentiable optimisation
+@inproceedings{amos2017optnet,
+  author = {Amos, Brandon and Kolter, J. Zico},
+  title = {{OptNet}: Differentiable optimization as a layer in neural networks},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)}, year = {2017}}
+@inproceedings{agrawal2019differentiable,
+  author = {Agrawal, Akshay and Amos, Brandon and Barratt, Shane and Boyd, Stephen and Diamond, Steven and Kolter, J. Zico},
+  title = {Differentiable convex optimization layers},
+  booktitle = {Advances in Neural Information Processing Systems 32}, year = {2019}}
+@inproceedings{berthet2020learning,
+  author = {Berthet, Quentin and Blondel, Mathieu and Teboul, Olivier and Cuturi, Marco and Vert, Jean-Philippe and Bach, Francis},
+  title = {Learning with differentiable perturbed optimizers},
+  booktitle = {Advances in Neural Information Processing Systems 33}, year = {2020}}
+@article{elmachtoub2022smart,
+  author = {Elmachtoub, Adam N. and Grigas, Paul},
+  title = {Smart ``predict, then optimize''},
+  journal = {Management Science}, volume = {68}, number = {1}, pages = {9--26}, year = {2022}}
+@inproceedings{wilder2019melding,
+  author = {Wilder, Bryan and Dilkina, Bistra and Tambe, Milind},
+  title = {Melding the data-decisions pipeline: Decision-focused learning for combinatorial optimization},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence}, volume = {33}, year = {2019}}
+
+% ---------------------------------------------------------------- ML for solvers
+@article{suriyanarayana2022deepsimplex,
+  author = {Suriyanarayana, Varun and Tavaslio{\u{g}}lu, Onur and Patel, Ankit B. and Schaefer, Andrew J.},
+  title = {Reinforcement learning of simplex pivot rules: A proof of concept},
+  journal = {Optimization Letters}, year = {2022}, doi = {10.1007/s11590-022-01880-y}}
+@article{li2024optimal,
+  author = {Li, Anqi and Guo, Tiande and Han, Congying and Li, Bonan and Li, Haoran},
+  title = {Optimal pivot path of the simplex method for linear programming based on reinforcement learning},
+  journal = {Science China Mathematics}, volume = {67}, pages = {1263--1286}, year = {2024}}
+@inproceedings{liu2024learning,
+  author = {Liu, Tianhao and Pu, Shanwen and Ge, Dongdong and Ye, Yinyu},
+  title = {Learning to pivot as a smart expert},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence}, volume = {38},
+  number = {8}, pages = {8073--8081}, year = {2024}}
+@inproceedings{chen2023representing,
+  author = {Chen, Ziang and Liu, Jialin and Wang, Xinshang and Lu, Jianfeng and Yin, Wotao},
+  title = {On representing linear programs by graph neural networks},
+  booktitle = {International Conference on Learning Representations (ICLR)}, year = {2023}}
+@inproceedings{gasse2019exact,
+  author = {Gasse, Maxime and Ch{\'e}telat, Didier and Ferroni, Nicola and Charlin, Laurent and Lodi, Andrea},
+  title = {Exact combinatorial optimization with graph convolutional neural networks},
+  booktitle = {Advances in Neural Information Processing Systems 32}, year = {2019}}
+@article{bengio2021machine,
+  author = {Bengio, Yoshua and Lodi, Andrea and Prouvost, Antoine},
+  title = {Machine learning for combinatorial optimization: A methodological tour d'horizon},
+  journal = {European Journal of Operational Research}, volume = {290}, number = {2},
+  pages = {405--421}, year = {2021}}
+@inproceedings{ahmaditeshnizi2024optimus,
+  author = {AhmadiTeshnizi, Ali and Gao, Wenzhi and Udell, Madeleine},
+  title = {{OptiMUS}: Scalable optimization modeling with ({MI}){LP} solvers and large language models},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)}, year = {2024}}
+
+% ---------------------------------------------------------------- first-order LP
+@inproceedings{applegate2021practical,
+  author = {Applegate, David and D{\'i}az, Mateo and Hinder, Oliver and Lu, Haihao and Lubin, Miles and O'Donoghue, Brendan and Schudy, Warren},
+  title = {Practical large-scale linear programming using primal-dual hybrid gradient},
+  booktitle = {Advances in Neural Information Processing Systems 34}, year = {2021}}
+@misc{applegate2025pdlp,
+  author = {Applegate, David and D{\'i}az, Mateo and Hinder, Oliver and Lu, Haihao and Lubin, Miles and O'Donoghue, Brendan and Schudy, Warren},
+  title = {{PDLP}: A practical first-order method for large-scale linear programming},
+  howpublished = {arXiv:2501.07018}, year = {2025}}
+@article{lu2025cupdlp,
+  author = {Lu, Haihao and Yang, Jinwen},
+  title = {{cuPDLP.jl}: A {GPU} implementation of restarted primal-dual hybrid gradient for linear programming in {J}ulia},
+  journal = {Operations Research}, volume = {73}, number = {6}, year = {2025}}
+@misc{lu2025cupdlpx,
+  author = {Lu, Haihao and Peng, Zedong and Yang, Jinwen},
+  title = {{cuPDLPx}: A further enhanced {GPU}-based first-order solver for linear programming},
+  howpublished = {arXiv:2507.14051}, year = {2025}}

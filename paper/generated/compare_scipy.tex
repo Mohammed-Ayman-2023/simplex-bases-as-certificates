@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Revised simplex code (RSM) versus \texttt{scipy.optimize.linprog} (HiGHS) on the catalogue. Errors are $|z^*_{\text{RSM}}-z^*_{\text{HiGHS}}|$, $\|\mathbf x_{\text{RSM}}-\mathbf x_{\text{HiGHS}}\|_\infty$ and the same for the shadow prices. Times are the best of 30 runs (ms).}\label{tab:scipy}
+\begin{tabular}{l l l c c c c r r r r r}
+\toprule
+ & \multicolumn{3}{c}{Status} & \multicolumn{3}{c}{Error vs.\ \texttt{highs}} & \multicolumn{3}{c}{Iterations} & \multicolumn{2}{c}{Time [ms]} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}
+ID & RSM & HiGHS & = & $z^*$ & $\mathbf x^*$ & $\mathbf y^*$ & RSM & \texttt{ds} & \texttt{ipm} & RSM & \texttt{highs} \\
+\midrule
+R1 & optimal & optimal & \checkmark & 0 & 0 & 0 & 2 & 1 & 4 & 0.182 & 1.133 \\
+R2 & optimal & optimal & \checkmark & 0 & 6.7e-16 & 6.7e-16 & 2 & 2 & 5 & 0.202 & 1.182 \\
+T1 & optimal & optimal & \checkmark & 0 & 2.2e-16 & 2.2e-16 & 3 & 0 & 0 & 0.313 & 1.151 \\
+T2 & optimal & optimal & \checkmark & 0 & 0 & 0 & 2 & 0 & 0 & 0.274 & 1.151 \\
+T3 & optimal & optimal & \checkmark & 0 & 0 & 0 & 2 & 0 & 0 & 0.288 & 1.138 \\
+S1 & optimal & optimal & \checkmark & 0 & 0 & 0 & 2 & 2 & 4 & 0.192 & 1.152 \\
+S2 & optimal & optimal & \checkmark & 9.7e-17 & 1.3e-16 & 6.7e-16 & 12 & 1 & 6 & 0.758 & 1.220 \\
+S3 & optimal & optimal & \checkmark & 0 & 0 & 0 & 1 & 1 & 4 & 0.169 & 1.095 \\
+S4 & unbounded & unbounded & \checkmark & -- & -- & -- & 2 & 2 & 2 & 0.200 & 1.017 \\
+S5 & infeasible & infeasible & \checkmark & -- & -- & -- & 1 & 0 & 0 & 0.137 & 0.869 \\
+S6 & optimal & optimal & \checkmark & 0 & 0 & 1.5e+00 & 3 & 0 & 0 & 0.375 & 1.202 \\
+S7 & optimal & optimal & \checkmark & 0 & 4.4e-16 & 2.2e-16 & 2 & 2 & 4 & 0.241 & 1.080 \\
+S8 & optimal & optimal & \checkmark & 0 & 0 & 0 & 1 & 0 & 0 & 0.150 & 1.077 \\
+\bottomrule
+\end{tabular}
+\end{table}

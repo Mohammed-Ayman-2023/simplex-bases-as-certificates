@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Summary of all examples solved by the revised simplex code (Dantzig pricing, LU\,+\,eta basis, automatic anti-cycling).}\label{tab:summary}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l l c l l r r r l}
+\toprule
+ID & Category & Sense & Status & $\mathbf x^*$ & $z^*$ & It.\,I & It.\,II & Special-case diagnostics \\
+\midrule
+R1 & Regular & max & optimal & $(2,\, 6)$ & $36$ & 0 & 2 & -- \\
+R2 & Regular & max & optimal & $(2,\, 0,\, 1)$ & $13$ & 0 & 2 & -- \\
+T1 & Two-phase & min & optimal & $(\tfrac{2}{5},\, \tfrac{9}{5})$ & $\tfrac{17}{5}$ & 2 & 1 & -- \\
+T2 & Two-phase & min & optimal & $(5,\, 5)$ & $25$ & 2 & 0 & -- \\
+T3 & Two-phase & min & optimal & $(-\tfrac{1}{2},\, \tfrac{3}{2})$ & $\tfrac{5}{2}$ & 2 & 0 & -- \\
+S1 & Degenerate & max & optimal & $(0,\, 2)$ & $18$ & 0 & 2 & 1 degenerate pivot(s); degenerate optimum \\
+S2 & Cycling & min & optimal & $(\tfrac{1}{25},\, 0,\, 1,\, 0)$ & $-\tfrac{1}{20}$ & 0 & 12 & 10 degenerate pivot(s); cycle detected, Bland from it.~6 \\
+S3 & Alternative optima & max & optimal & $(0,\, \tfrac{5}{2})$ & $10$ & 0 & 1 & alternative optima \\
+S4 & Unbounded & max & unbounded & ray $\mathbf d=(0,\, 1)$ & $+\infty$ & 0 & 2 & -- \\
+S5 & Infeasible & max & infeasible & -- & -- & 1 & 0 & -- \\
+S6 & Redundant & min & optimal & $(3,\, 1,\, 0)$ & $5$ & 2 & 1 & redundant row 3 \\
+S7 & Unbounded region & min & optimal & $(3,\, 1)$ & $9$ & 2 & 0 & -- \\
+S8 & Alternative optima & min & optimal & $(2,\, 0)$ & $-2$ & 0 & 1 & alternative optima (ray) \\
+\bottomrule
+\end{tabular}}
+\end{table}

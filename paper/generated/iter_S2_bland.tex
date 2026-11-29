@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Beale's example with Bland's rule from the start.}\label{tab:S2bland}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{r l l l c c c r}
+\toprule
+$k$ & $\mathcal{B}$ & $\mathbf{x}_B$ & $\boldsymbol{\lambda}^{T}$ & in & out & $\theta$ & $f$ \\
+\midrule
+0 & $\{x_{5},x_{6},x_{7}\}$ & $(0,\, 0,\, 1)$ & $(0,\, 0,\, 0)$ & $x_{1}$ & $x_{5}$ & $0$$^{\dagger}$ & $0$ \\
+1 & $\{x_{1},x_{6},x_{7}\}$ & $(0,\, 0,\, 1)$ & $(-3,\, 0,\, 0)$ & $x_{2}$ & $x_{6}$ & $0$$^{\dagger}$ & $0$ \\
+2 & $\{x_{1},x_{2},x_{7}\}$ & $(0,\, 0,\, 1)$ & $(-1,\, -1,\, 0)$ & $x_{3}$ & $x_{1}$ & $0$$^{\dagger}$ & $0$ \\
+3 & $\{x_{3},x_{2},x_{7}\}$ & $(0,\, 0,\, 1)$ & $(2,\, -3,\, 0)$ & $x_{4}$ & $x_{2}$ & $0$$^{\dagger}$ & $0$ \\
+4 & $\{x_{3},x_{4},x_{7}\}$ & $(0,\, 0,\, 1)$ & $(1,\, -1,\, 0)$ & $x_{1}$ & $x_{7}$ & $\tfrac{2}{125}$ & $0$ \\
+5 & $\{x_{3},x_{4},x_{1}\}$ & $(1,\, \tfrac{1}{250},\, \tfrac{2}{125})$ & $(\tfrac{7}{5},\, -\tfrac{11}{5},\, -\tfrac{1}{125})$ & $x_{5}$ & $x_{4}$ & $\tfrac{3}{100}$ & $-\tfrac{1}{125}$ \\
+6 & $\{x_{3},x_{5},x_{1}\}$ & $(1,\, \tfrac{3}{100},\, \tfrac{1}{25})$ & $(0,\, -\tfrac{3}{2},\, -\tfrac{1}{20})$ & \textsc{opt} & -- & -- & $-\tfrac{1}{20}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
